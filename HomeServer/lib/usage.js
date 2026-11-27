@@ -1,5 +1,6 @@
 // Keeps today's token and request counts per engine and writes them to Data/usage.json.
 const fs = require("fs");
+const { writeJsonAtomic } = require("./files");
 
 function today() {
   const d = new Date();
@@ -77,9 +78,9 @@ class UsageTracker {
   save() {
     this.rollDay();
     this.data.updated = Date.now();
-    const tmp = this.file + ".tmp";
-    fs.writeFileSync(tmp, JSON.stringify(this.data, null, 2));
-    fs.renameSync(tmp, this.file);
+    // Counters are a convenience: failing to write them must never stop the relay.
+    try { writeJsonAtomic(this.file, this.data); }
+    catch (err) { console.log("Could not write usage.json:", err.message); }
   }
 }
 

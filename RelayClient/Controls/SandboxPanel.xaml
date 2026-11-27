@@ -13,7 +13,7 @@
 
             <WrapPanel x:Name="Actions" DockPanel.Dock="Top" Margin="0,0,0,8"/>
 
-            <!-- Output log (this panel never runs the code) -->
+            <!-- Output log: checks, injections and snippet output -->
             <DockPanel DockPanel.Dock="Bottom" Height="150" Margin="0,8,0,0">
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
                     <Button DockPanel.Dock="Right" Content="Clear" Style="{StaticResource SmallButton}" Click="ClearLog_Click"/>

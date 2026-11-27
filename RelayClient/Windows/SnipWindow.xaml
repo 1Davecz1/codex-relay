@@ -10,9 +10,10 @@
                 MouseLeftButtonDown="Surface_Down" MouseMove="Surface_Move" MouseLeftButtonUp="Surface_Up">
             <Rectangle x:Name="Selection" Stroke="#E95420" StrokeThickness="2" Fill="#22FFFFFF" Visibility="Collapsed"/>
         </Canvas>
-        <Border Background="#E0242424" CornerRadius="8" Padding="14,8" Margin="0,24" VerticalAlignment="Top" HorizontalAlignment="Center"
-                IsHitTestVisible="False">
-            <TextBlock Text="Drag over the text you want to read  ·  Esc cancels" Foreground="White"/>
-        </Border>
+        <Grid x:Name="Hint" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False">
+            <Border Background="#E0242424" CornerRadius="8" Padding="14,8" HorizontalAlignment="Center">
+                <TextBlock Text="Drag over the text you want to read  ·  Esc cancels" Foreground="White"/>
+            </Border>
+        </Grid>
     </Grid>
 </Window>

@@ -57,8 +57,9 @@ public partial class MainWindow : Window
         WindowPrivacy.IsChecked = privacyActive;
     }
 
-    private void PrivacyClick(object sender, RoutedEventArgs e) =>
-        SetDisplayPrivacy(WindowPrivacy.IsChecked == true);
+    private void PrivacyChanged(object sender, RoutedEventArgs e) =>
+        ApplyPrivacySelection();
+    private void ApplyPrivacySelection() { if (IsLoaded && WindowPrivacy.IsChecked != privacyActive) SetDisplayPrivacy(WindowPrivacy.IsChecked == true); }
 
     public MainWindow()
     {

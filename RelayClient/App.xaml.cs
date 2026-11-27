@@ -11,6 +11,16 @@ public partial class App : Application
     // renders the window to a PNG and exits. Handy for sharing what the app looks like.
     protected override void OnStartup(StartupEventArgs e)
     {
+        // The second process started by "Run Snippet": run the code and exit without any window.
+        if (e.Args.Length == 2 && e.Args[0] == Services.ScriptRunner.ChildSwitch)
+            Environment.Exit(Services.ScriptRunner.RunChild(e.Args[1]));
+
+        // A failed file write or a damaged picture shows a message instead of closing the app.
+        DispatcherUnhandledException += (_, error) =>
+        {
+            error.Handled = true;
+            MessageBox.Show(error.Exception.Message, "Relay Client");
+        };
         base.OnStartup(e);
         var args = e.Args.ToList();
         int i = args.IndexOf("--snapshot");

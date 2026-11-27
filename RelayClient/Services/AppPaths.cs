@@ -12,11 +12,16 @@ public static class AppPaths
 {
     public static string Root { get; }
     public static string DataDir { get; }
+    public static string? Notice { get; }   // set when a fallback folder is in use
+    private const string HomeData = @"C:\ClaudeCode\Codex\Data";
     public static string InDir => Path.Combine(DataDir, "in");
     public static string OutDir => Path.Combine(DataDir, "out");
     public static string HeartbeatFile => Path.Combine(DataDir, "heartbeat.json");
     public static string UsageFile => Path.Combine(DataDir, "usage.json");
     public static string SavedChatsDir { get; }
+    // Private to this PC and user (never on the shared drive): the encryption key and picture originals.
+    public static string LocalDir => Environment.GetEnvironmentVariable("RELAY_LOCAL_DIR") is { Length: > 0 } dir
+        ? dir : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RelayClient");
     public static string HistoryFile => Path.Combine(Root, "RelayClient", "cache", "history.json");
 
     static AppPaths()
@@ -25,6 +30,13 @@ public static class AppPaths
         Root = FindRoot(exeDir);
         string local = Path.Combine(Root, "Data");
         DataDir = Environment.GetEnvironmentVariable("CODEX_RELAY_DATA") is { Length: > 0 } overrideDir ? Path.GetFullPath(overrideDir) : ReadConfiguredDataDir(exeDir) ?? (!Directory.Exists(local) && Directory.Exists(@"X:\Codex\Data") ? @"X:\Codex\Data" : local);
+        // The configured drive (e.g. X:) isn't mounted: use the local project folder and say so.
+        string drive = Path.GetPathRoot(DataDir) ?? "";
+        if (!Directory.Exists(drive) && Directory.Exists(HomeData))
+        {
+            Notice = $"{drive} isn't reachable, so {HomeData} is used.";
+            DataDir = HomeData;
+        }
         SavedChatsDir = Path.Combine(Root, "RelayClient", "saved_chats");
     }
 

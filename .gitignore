@@ -40,3 +40,5 @@ cache/
 *.log
 .npmrc
 .credentials
+appsettings.json
+HomeServer/state/

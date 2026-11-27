@@ -1,5 +1,5 @@
 // Runs Claude Code CLI or ChatGPT Codex CLI for one request and returns { ok, text, usage, status, error }.
-const { spawn, execFileSync } = require("child_process");
+const { spawn, execFile, execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
@@ -38,16 +38,30 @@ function findExecutable(engine, configured) {
 
 // ---- running a process -------------------------------------------------------------------------
 
-function run(exe, args, input, cwd, timeoutMs) {
+// onLine (optional) receives each complete output line as soon as it arrives.
+function run(exe, args, input, cwd, timeoutMs, onLine) {
   return new Promise((resolve) => {
     let stdout = "";
     let stderr = "";
     let timedOut = false;
     const child = spawn(exe, args, { cwd, windowsHide: true });
-    const timer = setTimeout(() => { timedOut = true; child.kill(); }, timeoutMs);
+    const timer = setTimeout(() => {
+      timedOut = true;
+      // end the whole process tree: helpers started by the CLI would otherwise keep the job open
+      execFile("taskkill", ["/pid", String(child.pid), "/t", "/f"], { windowsHide: true }, () => child.kill());
+    }, timeoutMs);
     child.stdout.setEncoding("utf8"); // decode UTF-8 safely even when a character is split across chunks
     child.stderr.setEncoding("utf8");
-    child.stdout.on("data", (d) => { stdout += d; });
+    let partial = "";
+    child.stdout.on("data", (d) => {
+      stdout += d;
+      if (!onLine) return;
+      const lines = (partial + d).split("\n");
+      partial = lines.pop(); // the last piece isn't a whole line yet
+      for (const line of lines) {
+        try { onLine(line.trim()); } catch (err) { stderr += `\nstream: ${err.message}`; }
+      }
+    });
     child.stderr.on("data", (d) => { stderr += d; });
     child.on("error", (err) => { clearTimeout(timer); resolve({ code: -1, stdout, stderr: String(err), timedOut }); });
     child.on("close", (code) => { clearTimeout(timer); resolve({ code, stdout, stderr, timedOut }); });
@@ -73,17 +87,63 @@ function failure(error) {
 // claude -p --output-format json  -> one JSON object: { result, is_error, usage, total_cost_usd, ... }
 
 async function runClaude(exe, prompt, images, ctx) {
-  const args = ["-p", "--output-format", "json"];
+  // stream-json prints one event per line while the answer is being written, then a "result" line.
+  const args = ["-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages"];
   if (images.length > 0) args.push("--add-dir", ctx.inDir, "--allowedTools", "Read");
-  const r = await run(exe, args, prompt, ctx.workDir, ctx.timeoutMs);
+  const r = await run(exe, args, prompt, ctx.workDir, ctx.timeoutMs, ctx.onText && claudeStream(ctx.onText));
   if (r.timedOut) return failure("Claude Code timed out.");
+  return parseClaude(r);
+}
 
-  let json;
-  try {
-    json = JSON.parse(r.stdout.trim());
-  } catch {
-    return failure((r.stderr || r.stdout || `claude exited with code ${r.code}`).trim().slice(0, 800));
+// Turns Claude's event lines into pieces of answer text.
+function claudeStream(onText) {
+  let wrote = false;
+  return (line) => {
+    if (!line.startsWith("{")) return;
+    let msg;
+    try { msg = JSON.parse(line); } catch { return; }
+    if (!msg || msg.type !== "stream_event" || !msg.event) return;
+    const ev = msg.event;
+    if (ev.type === "content_block_start" && ev.content_block && ev.content_block.type === "text" && wrote) onText("\n\n");
+    if (ev.type === "content_block_delta" && ev.delta && ev.delta.type === "text_delta" && ev.delta.text) {
+      wrote = true;
+      onText(ev.delta.text);
+    }
+  };
+}
+
+// Codex reports whole messages (and, in some versions, growing ones): send only what is new.
+function codexStream(onText) {
+  const sent = new Map(); // item id -> characters already sent
+  let wrote = false;
+  return (line) => {
+    if (!line.startsWith("{")) return;
+    let ev;
+    try { ev = JSON.parse(line); } catch { return; }
+    const item = ev && ev.item;
+    if (!item || item.type !== "agent_message" || typeof item.text !== "string") return;
+    const id = item.id || "";
+    const done = sent.get(id) || 0;
+    if (item.text.length <= done) return;
+    if (done === 0 && wrote) onText("\n\n");
+    onText(item.text.slice(done));
+    sent.set(id, item.text.length);
+    wrote = true;
+  };
+}
+
+// The JSON result may be preceded by warning lines, so the last line that parses is used.
+function parseClaude(r) {
+  let json = null;
+  const lines = r.stdout.split(/\r?\n/).filter((l) => l.trim().startsWith("{"));
+  for (const text of [r.stdout.trim(), ...lines.reverse()]) {
+    try {
+      const value = JSON.parse(text);
+      if (value && typeof value === "object" && ("result" in value || "is_error" in value)) { json = value; break; }
+    } catch { /* try the next candidate */ }
   }
+  if (!json) return failure((r.stderr || r.stdout || `claude exited with code ${r.code}`).trim().slice(0, 800));
+
   const u = json.usage || {};
   const usage = {
     input_tokens: (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0),
@@ -91,7 +151,7 @@ async function runClaude(exe, prompt, images, ctx) {
     cost_usd: json.total_cost_usd || 0,
   };
   if (r.code !== 0 || json.is_error || !json.result) return { ...failure(String(json.result || "Claude Code returned an error.")), usage };
-  return { ok: true, text: String(json.result || ""), usage, status: "OK", error: null };
+  return { ok: true, text: String(json.result), usage, status: "OK", error: null };
 }
 
 // ---- ChatGPT Codex -----------------------------------------------------------------------------
@@ -101,31 +161,36 @@ async function runCodex(exe, prompt, images, ctx) {
   const args = ["exec", "--json", "--skip-git-repo-check", "--sandbox", "read-only", "--color", "never", "-C", ctx.workDir];
   for (const img of images) args.push("-i", img);
   args.push("-"); // read the prompt from stdin
-  const r = await run(exe, args, prompt, ctx.workDir, ctx.timeoutMs);
+  const r = await run(exe, args, prompt, ctx.workDir, ctx.timeoutMs, ctx.onText && codexStream(ctx.onText));
   if (r.timedOut) return failure("Codex timed out.");
+  return parseCodex(r);
+}
 
+function parseCodex(r) {
   const texts = [];
   let usage = null;
-  let error = null;
+  let notice = null; // "error" events: often only a reconnect that succeeds afterwards
+  let failed = null;
+  let completed = false;
   for (const line of r.stdout.split(/\r?\n/)) {
     if (!line.startsWith("{")) continue;
     let ev;
     try { ev = JSON.parse(line); } catch { continue; }
+    if (!ev) continue;
     if (ev.type === "item.completed" && ev.item && ev.item.type === "agent_message" && ev.item.text) texts.push(ev.item.text);
-    if (ev.type === "turn.completed" && ev.usage) {
-      usage = {
-        input_tokens: ev.usage.input_tokens || 0,
-        output_tokens: ev.usage.output_tokens || 0,
-        cost_usd: 0,
-      };
+    if (ev.type === "turn.completed") {
+      completed = true;
+      if (ev.usage) usage = { input_tokens: ev.usage.input_tokens || 0, output_tokens: ev.usage.output_tokens || 0, cost_usd: 0 };
     }
-    if (ev.type === "error" && ev.message) error = ev.message;
-    if (ev.type === "turn.failed" && ev.error && ev.error.message) error = ev.error.message;
+    if (ev.type === "error" && ev.message) notice = ev.message;
+    if (ev.type === "turn.failed") failed = (ev.error && ev.error.message) || notice || "Codex reported a failed turn.";
   }
-  if (r.code === 0 && texts.length > 0 && !error) return { ok: true, text: texts.join("\n\n"), usage, status: "OK", error: null };
-  const why = error || r.stderr.split(/\r?\n/).filter((l) => l.trim() && !l.includes("Reading additional input")).slice(-3).join("\n")
+  if (r.code === 0 && texts.length > 0 && !failed && (completed || !notice)) {
+    return { ok: true, text: texts.join("\n\n"), usage, status: "OK", error: null };
+  }
+  const why = failed || notice || r.stderr.split(/\r?\n/).filter((l) => l.trim() && !l.includes("Reading additional input")).slice(-3).join("\n")
     || `codex exited with code ${r.code}`;
   return { ...failure(why.slice(0, 800)), usage };
 }
 
-module.exports = { findExecutable, runClaude, runCodex, statusFromError };
+module.exports = { findExecutable, runClaude, runCodex, parseClaude, parseCodex, claudeStream, codexStream, statusFromError };

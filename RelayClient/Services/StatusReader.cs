@@ -35,6 +35,9 @@ public class StatusReader
         return DateTime.Now - _lastChange < TimeSpan.FromSeconds(10) ? WatcherState.Online : WatcherState.DriveOnly;
     }
 
+    // The heartbeat as it is on disk (a stopped HomeServer leaves status "offline").
+    public Heartbeat? ReadHeartbeat() => ReadJson<Heartbeat>(AppPaths.HeartbeatFile);
+
     public UsageFile? ReadUsage() => ReadJson<UsageFile>(AppPaths.UsageFile);
 
     private static T? ReadJson<T>(string file) where T : class

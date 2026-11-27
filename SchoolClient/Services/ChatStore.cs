@@ -23,9 +23,9 @@ public static class ChatStore
         {
             try
             {
-                var chat = JsonSerializer.Deserialize<ChatSession>(File.ReadAllText(file));
+                var chat = JsonSerializer.Deserialize<ChatSession>(FileRetry.Run(() => File.ReadAllText(file)));
                 // The id becomes part of a file name, so only a real GUID is accepted.
-                if (chat != null && Guid.TryParse(chat.Id, out _)) list.Add(chat);
+                if (chat != null && Guid.TryParse(chat.Id, out _)) list.Add(Repair(chat));
             }
             catch (Exception)
             {
@@ -33,6 +33,22 @@ public static class ChatStore
             }
         }
         return Sort(list);
+    }
+
+    // Fields written as null are replaced, so the rest of the app can rely on them.
+    private static ChatSession Repair(ChatSession chat)
+    {
+        chat.Title ??= "New chat";
+        chat.Model ??= "claude";
+        chat.Messages = (chat.Messages ?? new()).Where(m => m != null).ToList();
+        foreach (var m in chat.Messages)
+        {
+            m.Role ??= "user";
+            m.Content ??= "";
+            m.Images ??= new();
+            m.Files ??= new();
+        }
+        return chat;
     }
 
     // Pinned chats first, then the rest; inside each group the most recently used chat is on top.
@@ -43,13 +59,17 @@ public static class ChatStore
     {
         Directory.CreateDirectory(Folder);
         string temp = FileFor(chat) + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(chat, Json));
-        File.Move(temp, FileFor(chat), overwrite: true);
+        string json = JsonSerializer.Serialize(chat, Json);
+        FileRetry.Run(() =>
+        {
+            File.WriteAllText(temp, json);
+            File.Move(temp, FileFor(chat), overwrite: true);
+        });
     }
 
     public static void Delete(ChatSession chat)
     {
-        if (File.Exists(FileFor(chat))) File.Delete(FileFor(chat));
+        FileRetry.Run(() => File.Delete(FileFor(chat))); // does nothing if it's already gone
     }
 
     public static string FileFor(ChatSession chat) => Path.Combine(Folder, $"chat_{chat.Id}.json");

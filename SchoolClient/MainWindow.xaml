@@ -76,7 +76,7 @@
                 </StackPanel>
             </Border>
 
-            <ListBox x:Name="ChatList" Background="Transparent" BorderThickness="0" Margin="8,0"
+            <ListBox x:Name="ChatList" Background="Transparent" BorderThickness="0" Margin="8,0" Style="{StaticResource DarkList}"
                      ItemContainerStyle="{StaticResource ChatRow}" SelectionChanged="ChatList_SelectionChanged"
                      HorizontalContentAlignment="Stretch"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">

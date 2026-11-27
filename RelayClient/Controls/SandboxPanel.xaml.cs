@@ -6,26 +6,34 @@ using RelayClient.Services;
 
 namespace RelayClient.Controls;
 
-// A read-only look at one code block. It checks and saves code but deliberately never executes it.
+// A read-only look at one code block: check it, save it, and (C# only, after asking) run it.
 public partial class SandboxPanel : UserControl
 {
-    private string _code = "";
+    private string _code = "";      // as shown (tabs widened)
+    private string _original = "";  // exactly as received: used for Copy and Inject
     private string _language = "";
+
+    private readonly Button _run;
 
     public event Action? CloseRequested;
 
     public SandboxPanel()
     {
         InitializeComponent();
-        Actions.Children.Add(Spaced(ClipboardButton.Create("Copy Code", () => _code)));
+        Actions.Children.Add(Spaced(ClipboardButton.Create("Copy Code", () => _original)));
         Actions.Children.Add(Spaced(MakeButton(@"Inject to X:\", Inject)));
         Actions.Children.Add(Spaced(MakeButton("Check", Check)));
+        _run = Spaced(MakeButton("Run Snippet", () => _ = RunAsync()));
+        _run.Visibility = Visibility.Collapsed;
+        Actions.Children.Add(_run);
     }
 
     public void ShowCode(string code, string language)
     {
+        _original = code;
         _code = code.Replace("\r\n", "\n").Replace("\t", "    ");
         _language = language;
+        _run.Visibility = CodeLanguage.Key(language) == "cs" ? Visibility.Visible : Visibility.Collapsed;
 
         int lines = _code.Split('\n').Length;
         Numbers.Text = string.Join("\n", Enumerable.Range(1, lines));
@@ -85,14 +93,44 @@ public partial class SandboxPanel : UserControl
                 }
             }
         }
-        Log(open.Count == 0 ? "Bracket check: all brackets pair up. (The code is not compiled or run.)"
+        Log(open.Count == 0 ? "Bracket check: all brackets pair up. (This check does not compile the code.)"
                             : $"Bracket check: '{open.Peek().Bracket}' on line {open.Peek().Line} is never closed.");
+    }
+
+    // Replaced by tests, which can't click the confirmation box.
+    public Func<bool>? ConfirmRun { get; set; }
+
+    private bool AskToRun() => MessageBox.Show(Window.GetWindow(this)!,
+        "Run this C# code on this PC?\n\nIt runs with your own permissions: it can read, change or delete your files and use the network. "
+        + "Read it first, especially if an AI wrote it. It is stopped after 10 seconds.",
+        "Run Snippet", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
+
+    public async Task RunAsync()
+    {
+        if (_original.Length == 0 || !_run.IsEnabled || !(ConfirmRun ?? AskToRun)()) return;
+        _run.IsEnabled = false;
+        Log("Running…");
+        try
+        {
+            var result = await ScriptRunner.RunAsync(_original, TimeSpan.FromSeconds(10));
+            if (result.Output.Length > 0) LogBox.AppendText(result.Output.ReplaceLineEndings() + Environment.NewLine);
+            Log(result.TimedOut ? "Stopped after 10 seconds."
+                : result.ExitCode == 0 ? "Finished." : result.ExitCode == 1 ? "Did not compile." : $"Ended with exit code {result.ExitCode}.");
+        }
+        catch (Exception ex)
+        {
+            Log("Couldn't run it: " + ex.Message);
+        }
+        finally
+        {
+            _run.IsEnabled = true;
+        }
     }
 
     private void Inject()
     {
         if (_code.Length == 0) return;
-        var dialog = new InjectWindow(_language, _code) { Owner = Window.GetWindow(this) };
+        var dialog = new InjectWindow(_language, _original) { Owner = Window.GetWindow(this) };
         if (dialog.ShowDialog() == true) Log("✔ Injected: " + dialog.SavedPath);
     }
 

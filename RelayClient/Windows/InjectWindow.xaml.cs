@@ -69,8 +69,9 @@ public partial class InjectWindow : Window
         try
         {
             string folder = SelectedFolder, name = FileNameBox.Text.Trim();
-            if (FileInjector.IsValidFileName(name) && File.Exists(Path.Combine(folder, name))
-                && MessageBox.Show(this, $"{name} already exists in {folder}. Replace it?", "Replace file", MessageBoxButton.YesNo) != MessageBoxResult.Yes)
+            // an existing file is only replaced after looking at the differences
+            if (FileInjector.IsValidFileName(name) && Path.IsPathFullyQualified(folder) && File.Exists(Path.Combine(folder, name))
+                && new DiffWindow(Path.Combine(folder, name), FileInjector.Content(_code)) { Owner = this }.ShowDialog() != true)
                 return;
             SavedPath = FileInjector.Write(folder, name, _code);
             _lastFolder = folder;

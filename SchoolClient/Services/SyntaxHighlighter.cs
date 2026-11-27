@@ -22,7 +22,7 @@ public static class SyntaxHighlighter
         string comment = lang switch
         {
             "lua" => @"--\[\[[\s\S]*?(?:\]\]|$)|--[^\n]*",
-            "py" or "ps1" => @"#[^\n]*",
+            "py" or "ps1" or "sh" or "bash" or "shell" or "yaml" or "yml" or "toml" or "ruby" or "rb" => @"#[^\n]*",
             "sql" => @"--[^\n]*|/\*[\s\S]*?(?:\*/|$)",
             "xml" => @"<!--[\s\S]*?(?:-->|$)",
             "json" or "text" => @"(?!)", // no comments

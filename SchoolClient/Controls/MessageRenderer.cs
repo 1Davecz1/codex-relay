@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using SchoolClient.Services;
@@ -73,6 +74,7 @@ public static class MessageRenderer
         var buffer = new List<string>();
         bool inCode = false;
         string language = "";
+        string marker = ""; // the ``` or ~~~ that opened the current block
 
         void Flush(bool code)
         {
@@ -83,10 +85,22 @@ public static class MessageRenderer
 
         foreach (string line in lines)
         {
-            if (line.TrimStart().StartsWith("```"))
+            var fence = Regex.Match(line, @"^\s*(`{3,}|~{3,})\s*([^`]*)$");
+            if (fence.Success && !inCode)
             {
-                if (!inCode) { Flush(false); language = line.Trim().Trim('`').Trim(); inCode = true; }
-                else { Flush(true); inCode = false; language = ""; }
+                Flush(false);
+                marker = fence.Groups[1].Value;
+                language = fence.Groups[2].Value.Trim();
+                inCode = true;
+                continue;
+            }
+            // Only the same character, at least as long and with nothing after it, closes the block.
+            if (fence.Success && fence.Groups[1].Value[0] == marker[0] && fence.Groups[1].Length >= marker.Length
+                && fence.Groups[2].Value.Trim().Length == 0)
+            {
+                Flush(true);
+                inCode = false;
+                language = "";
                 continue;
             }
             buffer.Add(line);
@@ -209,6 +223,13 @@ public static class MessageRenderer
         };
 
         var panel = new DockPanel();
+        // A TextBox swallows the mouse wheel; pass it on so the chat keeps scrolling.
+        body.PreviewMouseWheel += (_, e) =>
+        {
+            if (Keyboard.Modifiers == ModifierKeys.Shift) return;
+            e.Handled = true;
+            panel.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = UIElement.MouseWheelEvent });
+        };
         var bar = new Border { Child = header, Background = Brush("#101010"), CornerRadius = new CornerRadius(6, 6, 0, 0) };
         DockPanel.SetDock(bar, Dock.Top);
         panel.Children.Add(bar);
@@ -245,13 +266,20 @@ public static class MessageRenderer
         if (!File.Exists(path))
             return new TextBlock { Text = $"[image {fileName} is no longer in Data\\in]", Foreground = Brush("#9A9A9A"), FontStyle = FontStyles.Italic };
 
-        var bitmap = new BitmapImage();
-        bitmap.BeginInit();
-        bitmap.CacheOption = BitmapCacheOption.OnLoad; // don't keep the file locked
-        bitmap.UriSource = new Uri(path);
-        bitmap.DecodePixelWidth = 480;
-        bitmap.EndInit();
-        return new Image { Source = bitmap, MaxHeight = 260, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 2, 0, 6) };
+        try
+        {
+            var bitmap = new BitmapImage();
+            bitmap.BeginInit();
+            bitmap.CacheOption = BitmapCacheOption.OnLoad; // don't keep the file locked
+            bitmap.UriSource = new Uri(path);
+            bitmap.DecodePixelWidth = 480;
+            bitmap.EndInit();
+            return new Image { Source = bitmap, MaxHeight = 260, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 2, 0, 6) };
+        }
+        catch (Exception)
+        {
+            return new TextBlock { Text = $"[image {fileName} can't be opened]", Foreground = Brush("#9A9A9A"), FontStyle = FontStyles.Italic };
+        }
     }
 
     private static ContextMenu CopyMenu(string text)

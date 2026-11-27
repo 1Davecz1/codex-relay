@@ -49,7 +49,11 @@ public static class FileInjector
     }
 
     public static bool IsValidFileName(string name) =>
-        name.Trim().Length > 0 && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && name.Trim('.', ' ').Length > 0;
+        name.Trim().Length > 0 && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && name.Trim('.', ' ').Length > 0
+        && !Regex.IsMatch(name.Trim(), @"^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", RegexOptions.IgnoreCase);
+
+    // Exactly what Write puts into the file.
+    public static string Content(string code) => code.Replace("\r\n", "\n").Replace("\n", "\r\n") + "\r\n";
 
     public static string Write(string folder, string fileName, string code)
     {
@@ -60,7 +64,7 @@ public static class FileInjector
 
         Directory.CreateDirectory(folder);
         string path = Path.Combine(folder, fileName.Trim());
-        File.WriteAllText(path, code.Replace("\r\n", "\n").Replace("\n", "\r\n") + "\r\n", new UTF8Encoding(false));
+        File.WriteAllText(path, Content(code), new UTF8Encoding(false));
         return path;
     }
 

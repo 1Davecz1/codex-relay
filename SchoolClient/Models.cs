@@ -83,6 +83,7 @@ public class ProcessStatus
     [JsonPropertyName("codex_active")] public bool CodexActive { get; set; }
     [JsonPropertyName("claude_jobs")] public int ClaudeJobs { get; set; }
     [JsonPropertyName("codex_jobs")] public int CodexJobs { get; set; }
+    [JsonPropertyName("check_ok")] public bool CheckOk { get; set; } = true; // false = the process list couldn't be read
 }
 
 public class Heartbeat

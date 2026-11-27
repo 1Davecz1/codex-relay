@@ -12,6 +12,8 @@ public static class AppPaths
 {
     public static string Root { get; }
     public static string DataDir { get; }
+    public static string? Notice { get; }   // set when a fallback folder is in use
+    private const string HomeData = @"C:\ClaudeCode\Codex\Data";
     public static string InDir => Path.Combine(DataDir, "in");
     public static string OutDir => Path.Combine(DataDir, "out");
     public static string HeartbeatFile => Path.Combine(DataDir, "heartbeat.json");
@@ -24,6 +26,13 @@ public static class AppPaths
         string exeDir = AppContext.BaseDirectory;
         Root = FindRoot(exeDir);
         DataDir = ReadConfiguredDataDir(exeDir) ?? Path.Combine(Root, "Data");
+        // The configured drive (e.g. X:) isn't mounted: use the local project folder and say so.
+        string drive = Path.GetPathRoot(DataDir) ?? "";
+        if (!Directory.Exists(drive) && Directory.Exists(HomeData))
+        {
+            Notice = $"{drive} isn't reachable, so {HomeData} is used.";
+            DataDir = HomeData;
+        }
         SavedChatsDir = Path.Combine(Root, "SchoolClient", "saved_chats");
     }
 

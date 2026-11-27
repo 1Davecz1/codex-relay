@@ -49,7 +49,8 @@ public static class FileInjector
     }
 
     public static bool IsValidFileName(string name) =>
-        name.Trim().Length > 0 && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && name.Trim('.', ' ').Length > 0;
+        name.Trim().Length > 0 && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && name.Trim('.', ' ').Length > 0
+        && !Regex.IsMatch(name.Trim(), @"^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", RegexOptions.IgnoreCase);
 
     public static string Write(string folder, string fileName, string code)
     {

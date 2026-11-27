@@ -11,6 +11,12 @@ public partial class App : Application
     // renders the window to a PNG and exits. Handy for sharing what the app looks like.
     protected override void OnStartup(StartupEventArgs e)
     {
+        // A failed file write or a damaged picture shows a message instead of closing the app.
+        DispatcherUnhandledException += (_, error) =>
+        {
+            error.Handled = true;
+            MessageBox.Show(error.Exception.Message, "School Client");
+        };
         base.OnStartup(e);
         var args = e.Args.ToList();
         int i = args.IndexOf("--snapshot");

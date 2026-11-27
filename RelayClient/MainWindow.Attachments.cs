@@ -27,7 +27,16 @@ public partial class MainWindow
         });
         CommandManager.AddPreviewExecutedHandler(InputBox, (_, e) =>
         {
-            if (e.Command == ApplicationCommands.Paste && PasteAttachment(Clipboard.GetDataObject())) e.Handled = true;
+            if (e.Command != ApplicationCommands.Paste) return;
+            try
+            {
+                if (PasteAttachment(Clipboard.GetDataObject())) e.Handled = true;
+            }
+            catch (System.Runtime.InteropServices.ExternalException)
+            {
+                HintText.Text = "The clipboard is busy. Try pasting again.";
+                e.Handled = true;
+            }
         });
     }
 
@@ -106,7 +115,13 @@ public partial class MainWindow
             thumb.EndInit();
 
             _pendingImages.Add(name);
-            AddChip(new Image { Source = thumb, Height = 48, MaxWidth = 120 }, "Image", () => _pendingImages.Remove(name), name);
+            AddChip(new Image { Source = thumb, Height = 48, MaxWidth = 120 }, "Image", () =>
+            {
+                _pendingImages.Remove(name);
+                // never sent, so don't leave the copy behind in Data\in
+                try { File.Delete(Relay.ImagePath(name)); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }, name);
         }
         catch (Exception ex)
         {

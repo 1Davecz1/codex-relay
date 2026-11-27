@@ -30,6 +30,8 @@ public partial class MainWindow : Window
     private bool _snipping;
     private bool _exiting;
     private Typewriter? _typewriter;
+    private WatcherState _watcherState = WatcherState.DriveOnly;
+    private bool _checkingStatus;
 
     public MainWindow()
     {
@@ -38,7 +40,7 @@ public partial class MainWindow : Window
         ChatList.ItemsSource = _chats;
         SetUpSearch();
         SetUpPaste();
-        HintText.Text = DefaultHint;
+        HintText.Text = AppPaths.Notice ?? DefaultHint;
         MessageRenderer.InspectRequested += InspectCode;
         Sandbox.CloseRequested += CloseSandbox;
 
@@ -56,6 +58,9 @@ public partial class MainWindow : Window
         Closed += (_, _) =>
         {
             _exiting = true;
+            _statusTimer.Stop();
+            _typewriter?.Complete(); // stops its timer
+            MessageRenderer.InspectRequested -= InspectCode; // a static event keeps the window alive
             _snipKey?.Dispose();
             Application.Current.Shutdown(); // also closes the hidden mini-widget
         };
@@ -146,7 +151,7 @@ public partial class MainWindow : Window
     private void SetPinned(ChatSession chat, bool pinned)
     {
         chat.IsPinned = pinned;
-        ChatStore.Save(chat);
+        TrySaveChat(chat);
         RefreshSidebar();
     }
 
@@ -156,7 +161,7 @@ public partial class MainWindow : Window
         var dialog = new RenameWindow(chat.Title) { Owner = this };
         if (dialog.ShowDialog() != true) return;
         chat.Title = dialog.NewTitle;
-        ChatStore.Save(chat);
+        TrySaveChat(chat);
         if (chat == _current) ChatTitle.Text = chat.Title;
         RefreshSidebar();
     }
@@ -183,6 +188,7 @@ public partial class MainWindow : Window
         _chats.Clear();
         foreach (var chat in sorted) _chats.Add(chat);
         ChatList.SelectedItem = _chats.Contains(_current) ? _current : null;
+        NoMatchText.Visibility = ChatList.Items.Count == 0 && ChatFilterBox.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void Model_Checked(object sender, RoutedEventArgs e)
@@ -190,11 +196,21 @@ public partial class MainWindow : Window
         if (IsLoaded) _current.Model = SelectedModel; // a chat can switch engines and keep its history
     }
 
+    // A failed save keeps the chat on screen and says why, instead of losing the answer.
+    private void TrySaveChat(ChatSession chat)
+    {
+        try { ChatStore.Save(chat); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            HintText.Text = "Couldn't save the chat: " + ex.Message;
+        }
+    }
+
     // Called after a new message: updates the time, writes the file and moves the chat up the list.
     private void SaveCurrent()
     {
         _current.UpdatedAt = DateTime.Now;
-        ChatStore.Save(_current);
+        TrySaveChat(_current);
         if (!_chats.Contains(_current)) _chats.Add(_current);
         RefreshSidebar();
     }
@@ -341,7 +357,7 @@ public partial class MainWindow : Window
         var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         void Update()
         {
-            string waiting = _status.Check() == WatcherState.Online ? "is thinking" : "is waiting for HomeServer";
+            string waiting = _watcherState == WatcherState.Online ? "is thinking" : "is waiting for HomeServer";
             label.Text = $"{ModelName(model)} {waiting}…  {(int)(DateTime.Now - started).TotalSeconds}s";
         }
         timer.Tick += (_, _) => Update();
@@ -366,7 +382,8 @@ public partial class MainWindow : Window
     // The recognised text only goes into the input box. Nothing is sent until the user presses Send.
     private async Task SnipAsync()
     {
-        if (_snipping) return;
+        // Not while a dialog is open: hiding its owner window would strand it.
+        if (_snipping || Application.Current.Windows.OfType<Window>().Any(w => w is InjectWindow or RenameWindow)) return;
         _snipping = true;
         bool wasMini = _mini?.IsVisible == true;
         Window active = wasMini ? _mini! : this;
@@ -378,6 +395,7 @@ public partial class MainWindow : Window
             active.Show();
             active.Activate();
             if (cropped == null) return;
+            if (active.WindowState == WindowState.Minimized) active.WindowState = WindowState.Normal;
 
             string text = await ScreenText.ReadAsync(cropped);
             if (text.Length == 0)
@@ -429,9 +447,11 @@ public partial class MainWindow : Window
         mini.Submitted += text =>
         {
             if (_busy) return;
+            string draft = InputBox.Text;
             InputBox.Text = text;
-            mini.ClearPrompt();
-            _ = SendAsync();
+            _ = SendAsync(); // reads and clears the box before it first waits
+            if (_busy) mini.ClearPrompt(); // keep the text in the pill if nothing was sent
+            InputBox.Text = draft;
         };
         return mini;
     }
@@ -440,7 +460,7 @@ public partial class MainWindow : Window
     {
         _mini ??= CreateMini();
         var last = _current.Messages.LastOrDefault(m => m.Role == "assistant");
-        if (last != null) _mini.ShowSnippet(last.Content);
+        _mini.ShowSnippet(last?.Content ?? "Click here to open the full window.");
         _mini.Show();
         RefreshStatus();
         Hide();
@@ -541,9 +561,15 @@ public partial class MainWindow : Window
 
     // ==================== Heartbeat and CLI badges ====================
 
-    private void RefreshStatus()
+    // The check runs in the background: on an unreachable network drive it can take many seconds.
+    private async void RefreshStatus()
     {
-        var state = _status.Check();
+        if (_checkingStatus) return;
+        _checkingStatus = true;
+        WatcherState state;
+        try { state = await Task.Run(_status.Check); }
+        finally { _checkingStatus = false; }
+        _watcherState = state;
         (WatcherDot.Fill, WatcherText.Text) = state switch
         {
             WatcherState.Online => (Res("Green"), "Watcher Online"),
@@ -554,6 +580,7 @@ public partial class MainWindow : Window
         _mini?.SetStatus(WatcherDot.Fill, $"{WatcherText.Text} · {ModelName(SelectedModel)}");
 
         var processes = state == WatcherState.Online ? _status.LastHeartbeat?.Processes : null;
+        if (processes is { CheckOk: false }) processes = null; // show Unknown rather than a false Idle
         SetBadge(ClaudeDot, ClaudeText, processes?.ClaudeActive);
         SetBadge(CodexDot, CodexText, processes?.CodexActive);
 
@@ -586,7 +613,7 @@ public partial class MainWindow : Window
         var usage = _status.ReadUsage();
         UsageDate.Text = usage == null
             ? $"No usage.json yet in {AppPaths.DataDir}. Start HomeServer to create it."
-            : $"Today ({usage.Date}) · read from {AppPaths.UsageFile}";
+            : $"{(usage.Date == DateTime.Now.ToString("yyyy-MM-dd") ? "Today" : "Last active day")} ({usage.Date}) · read from {AppPaths.UsageFile}";
         FillUsage(ClaudeUsagePanel, "Claude Code", usage?.Claude);
         FillUsage(CodexUsagePanel, "ChatGPT Codex", usage?.Codex);
     }
@@ -596,7 +623,7 @@ public partial class MainWindow : Window
         panel.Children.Clear();
         panel.Children.Add(new TextBlock { Text = name, Foreground = Res("Text"), FontSize = 15, FontWeight = FontWeights.Bold });
 
-        string status = u == null ? "Unknown" : u.Status;
+        string status = u?.Status ?? "Unknown";
         Brush pill = status switch { "OK" => Res("Green"), "Unknown" => Res("Idle"), "Limit reached" => Res("Amber"), _ => Res("Red") };
         panel.Children.Add(new Border
         {

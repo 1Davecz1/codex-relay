@@ -31,8 +31,12 @@ public class HistoryCache
         if (_entries.Count > MaxEntries) _entries.RemoveRange(MaxEntries, _entries.Count - MaxEntries);
         Directory.CreateDirectory(Path.GetDirectoryName(_file)!);
         string temp = _file + ".tmp";
-        File.WriteAllText(temp, JsonSerializer.Serialize(_entries, Json));
-        File.Move(temp, _file, overwrite: true);
+        string json = JsonSerializer.Serialize(_entries, Json);
+        FileRetry.Run(() =>
+        {
+            File.WriteAllText(temp, json);
+            File.Move(temp, _file, overwrite: true);
+        });
     }
 
     // Every word of the query must appear in the question or the answer.
@@ -50,7 +54,10 @@ public class HistoryCache
     {
         try
         {
-            return File.Exists(file) ? JsonSerializer.Deserialize<List<HistoryEntry>>(File.ReadAllText(file)) ?? new() : new();
+            if (!File.Exists(file)) return new();
+            var list = JsonSerializer.Deserialize<List<HistoryEntry>>(FileRetry.Run(() => File.ReadAllText(file))) ?? new();
+            // Entries or fields written as null would break searching.
+            return list.Where(e => e != null && e.Question != null && e.Answer != null && e.Model != null).ToList();
         }
         catch (Exception)
         {

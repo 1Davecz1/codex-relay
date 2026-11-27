@@ -1,60 +1,199 @@
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Windows.Media.Imaging;
 
 namespace RelayClient.Services;
 
-// Talks to HomeServer through files: writes Data\in\request_<ID>.json and waits for Data\out\response_<ID>.json.
+// Talks to HomeServer through files: writes Data\in\request_<ID>.json, reads the answer as it grows in
+// Data\out\response_<ID>.stream and takes the finished one from Data\out\response_<ID>.json.
+// With a key (see RelayCrypto) all three, and pictures, are encrypted.
 public static class Relay
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
     public static string NewId() => $"{DateTime.Now:yyyyMMdd_HHmmss_fff}_{Guid.NewGuid().ToString("N")[..6]}";
 
-    public static async Task<RelayResponse> SendAsync(RelayRequest request, TimeSpan timeout, CancellationToken token)
+    private static string LocalImageDir => Path.Combine(AppPaths.LocalDir, "images");
+
+    // onText receives each new piece of the answer while it is being written (on the caller's thread).
+    public static async Task<RelayResponse> SendAsync(RelayRequest request, TimeSpan timeout, CancellationToken token,
+        Action<string>? onText = null)
     {
-        Directory.CreateDirectory(AppPaths.InDir);
         string requestFile = Path.Combine(AppPaths.InDir, $"request_{request.Id}.json");
-        string tempFile = requestFile + ".tmp";
-        await File.WriteAllTextAsync(tempFile, JsonSerializer.Serialize(request, Json), token);
-        File.Move(tempFile, requestFile, overwrite: true); // HomeServer only sees the finished file
+        string? problem = await Task.Run(() => RelayCrypto.Mismatch(new StatusReader().ReadHeartbeat()), token);
+        if (problem != null) return Failed(request, problem, "Encryption");
+
+        await Task.Run(() => Write(request, requestFile), token);
 
         string responseFile = Path.Combine(AppPaths.OutDir, $"response_{request.Id}.json");
+        var stream = new StreamTail(Path.Combine(AppPaths.OutDir, $"response_{request.Id}.stream"), request.Id);
         DateTime giveUp = DateTime.Now + timeout;
+        DateTime? unreadableSince = null;
         while (DateTime.Now < giveUp)
         {
-            await Task.Delay(500, token);
-            if (!File.Exists(responseFile)) continue;
-            try
+            await Task.Delay(200, token);
+            if (onText != null)
             {
-                string text = await File.ReadAllTextAsync(responseFile, token);
-                var response = JsonSerializer.Deserialize<RelayResponse>(text);
-                File.Delete(responseFile);
-                if (response != null) return response;
+                string added = await Task.Run(stream.ReadNew, token);
+                if (added.Length > 0) onText(added);
             }
-            catch (IOException)
+
+            if (!await Task.Run(() => File.Exists(responseFile), token)) continue;
+            var (response, reason) = await Task.Run(() => ReadResponse(responseFile, request.Id), token);
+            if (response == null)
             {
-                // Still being written or copied by the drive sync: try again on the next loop.
+                unreadableSince ??= DateTime.Now;
+                if (DateTime.Now - unreadableSince < TimeSpan.FromSeconds(reason == null ? 20 : 5)) continue;
+                return Failed(request, (reason ?? "The answer file is damaged:") + " " + responseFile);
             }
+            TryDelete(responseFile);
+            TryDelete(stream.FilePath);
+            return Complete(response, request);
         }
-        return new RelayResponse
-        {
-            Id = request.Id,
-            Model = request.Model,
-            Status = "error",
-            Error = $"No answer after {timeout.TotalMinutes:0} minutes. Is HomeServer running? The request is still waiting in Data\\in.",
-        };
+
+        // Nobody picked it up: take it back, so it isn't answered later with no one waiting.
+        bool withdrawn = File.Exists(requestFile) && TryDelete(requestFile);
+        return Failed(request, $"No answer after {timeout.TotalMinutes:0} minutes. Is HomeServer running? "
+            + (withdrawn ? "The request was withdrawn; send it again." : "HomeServer had already taken the request."));
     }
 
-    // Saves a pasted or dropped image as Data\in\image_<ID>.png and returns its file name.
-    public static string SaveImage(BitmapSource image)
+    private static void Write(RelayRequest request, string requestFile)
     {
         Directory.CreateDirectory(AppPaths.InDir);
+        if (RelayCrypto.Enabled) SendPictures(request);
+        request.Created = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        string json = JsonSerializer.Serialize(request, Json);
+        if (RelayCrypto.Enabled) json = RelayCrypto.Seal(json, "req:" + request.Id);
+        string tempFile = requestFile + ".tmp";
+        FileRetry.Run(() =>
+        {
+            File.WriteAllText(tempFile, json);
+            File.Move(tempFile, requestFile, overwrite: true); // HomeServer only sees the finished file
+        });
+    }
+
+    // Encrypted copies of the pictures the request refers to: Data\in\<name>.enc
+    private static void SendPictures(RelayRequest request)
+    {
+        foreach (string name in request.Images.Concat(request.Messages.SelectMany(m => m.Images)).Distinct())
+        {
+            string source = ImagePath(name), target = Path.Combine(AppPaths.InDir, name + ".enc");
+            if (!File.Exists(source)) continue;
+            byte[] data = RelayCrypto.SealBytes(FileRetry.Run(() => File.ReadAllBytes(source)), "img:" + name);
+            FileRetry.Run(() =>
+            {
+                File.WriteAllBytes(target + ".tmp", data);
+                File.Move(target + ".tmp", target, overwrite: true);
+            });
+        }
+    }
+
+    // (null, null) = not readable yet. (null, reason) = readable but not acceptable.
+    private static (RelayResponse?, string?) ReadResponse(string file, string id)
+    {
+        try
+        {
+            string text = FileRetry.Run(() => File.ReadAllText(file)).Trim();
+            if (RelayCrypto.Enabled)
+            {
+                if (!text.StartsWith(RelayCrypto.Magic + "."))
+                    return (null, "The answer was not encrypted and was rejected:");
+                try { text = RelayCrypto.Open(text, "res:" + id); }
+                catch (CryptographicException) { return (null, "The answer could not be decrypted and was rejected:"); }
+            }
+            var response = JsonSerializer.Deserialize<RelayResponse>(text);
+            if (response != null && !string.IsNullOrEmpty(response.Id) && response.Id != id)
+                return (null, "The answer belongs to another request and was rejected:");
+            return (response, null);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return (null, null); // still being written or copied by the drive sync
+        }
+    }
+
+    // Reads the lines HomeServer has added to the .stream file since the last look.
+    private sealed class StreamTail(string file, string id)
+    {
+        private long _position;
+        private int _next;
+        private bool _broken; // a bad line: stop showing it live, the final answer still arrives
+
+        public string FilePath => file;
+
+        public string ReadNew()
+        {
+            var added = new StringBuilder();
+            if (_broken) return "";
+            try
+            {
+                if (!File.Exists(file)) return "";
+                using var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                if (input.Length <= _position) return "";
+                input.Position = _position;
+                var buffer = new byte[Math.Min(input.Length - _position, 4_000_000)];
+                int read = input.ReadAtLeast(buffer, buffer.Length, throwOnEndOfStream: false);
+                if (read == 0) return "";
+                int complete = Array.LastIndexOf(buffer, (byte)'\n', read - 1, read) + 1; // whole lines only
+                if (complete == 0) return "";
+                foreach (string line in Encoding.UTF8.GetString(buffer, 0, complete).Split('\n', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    string json = RelayCrypto.Enabled ? RelayCrypto.Open(line, $"stm:{id}:{_next}") : line;
+                    using var piece = JsonDocument.Parse(json);
+                    if (piece.RootElement.GetProperty("seq").GetInt32() != _next) throw new JsonException("out of order");
+                    added.Append(piece.RootElement.GetProperty("text").GetString());
+                    _next++;
+                }
+                _position += complete;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // busy right now: read again from the same place
+            }
+            catch (Exception ex) when (ex is CryptographicException or JsonException or InvalidOperationException or KeyNotFoundException or FormatException)
+            {
+                _broken = true;
+            }
+            return added.ToString();
+        }
+    }
+
+    private static bool TryDelete(string file)
+    {
+        try { FileRetry.Run(() => File.Delete(file)); return true; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    private static RelayResponse Failed(RelayRequest request, string error, string? status = null) =>
+        new() { Id = request.Id, Model = request.Model, Status = "error", Error = error, EngineStatus = status };
+
+    // Missing or null fields in the answer are filled in, so the window never meets a null.
+    private static RelayResponse Complete(RelayResponse response, RelayRequest request)
+    {
+        response.Id ??= request.Id;
+        response.Model ??= request.Model;
+        response.Status ??= "error";
+        response.Text ??= "";
+        if (response.Status == "done" && response.Text.Trim().Length == 0)
+            return Failed(request, "The AI returned an empty answer.");
+        if (response.Status != "done") response.Error ??= "HomeServer reported an error without details.";
+        return response;
+    }
+
+    // Saves a pasted or dropped image as image_<ID>.png and returns its file name. Without encryption it
+    // goes straight to Data\in; with it, it stays on this PC and only an encrypted copy is sent.
+    public static string SaveImage(BitmapSource image)
+    {
+        string folder = RelayCrypto.Enabled ? LocalImageDir : AppPaths.InDir;
+        Directory.CreateDirectory(folder);
         string name = $"image_{NewId()}.png";
-        using var stream = File.Create(Path.Combine(AppPaths.InDir, name));
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(image));
-        encoder.Save(stream);
+        string target = Path.Combine(folder, name), temp = target + ".tmp";
+        using (var stream = File.Create(temp)) encoder.Save(stream);
+        FileRetry.Run(() => File.Move(temp, target, overwrite: true));
         return name;
     }
 
@@ -64,5 +203,9 @@ public static class Relay
         return SaveImage(decoder.Frames[0]);
     }
 
-    public static string ImagePath(string fileName) => Path.Combine(AppPaths.InDir, fileName);
+    public static string ImagePath(string fileName)
+    {
+        string local = Path.Combine(LocalImageDir, fileName);
+        return File.Exists(local) ? local : Path.Combine(AppPaths.InDir, fileName);
+    }
 }

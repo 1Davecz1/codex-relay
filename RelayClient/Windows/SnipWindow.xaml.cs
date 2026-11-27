@@ -8,52 +8,55 @@ using RelayClient.Services;
 
 namespace RelayClient;
 
-// One overlay per monitor, each over a frozen picture of that monitor. The user drags a rectangle on any of them.
+// One overlay across the whole virtual screen (all monitors), over a frozen picture of it.
 public partial class SnipWindow : Window
 {
     private readonly BitmapSource _screen;
-    private readonly Int32Rect _monitor;
+    private readonly Int32Rect _area;   // physical pixels; X/Y are negative for monitors left of / above the main one
     private Point _start;
     private bool _dragging;
 
     public BitmapSource? Cropped { get; private set; }
 
-    private SnipWindow(Int32Rect monitor, BitmapSource screen)
+    private SnipWindow(Int32Rect area, BitmapSource screen)
     {
         InitializeComponent();
-        _monitor = monitor;
+        _area = area;
         _screen = screen;
         Frozen.Source = screen;
-        SourceInitialized += (_, _) => CoverMonitor();
-        Loaded += (_, _) => { CoverMonitor(); Activate(); }; // again: moving to a monitor with another scale resizes windows
+        SourceInitialized += (_, _) => Cover();
+        // again: a monitor with another scale would otherwise resize the window
+        Loaded += (_, _) => { Cover(); Activate(); PlaceHint(); };
+        DpiChanged += (_, _) => Dispatcher.InvokeAsync(() => { Cover(); PlaceHint(); });
+        SizeChanged += (_, _) => PlaceHint();
     }
 
-    // Shows the overlays and returns the selected picture, or null if the user cancelled.
+    // Shows the overlay and returns the selected picture, or null if the user cancelled.
     public static Task<BitmapSource?> SelectAsync()
     {
-        // Take all pictures first, so no overlay ends up inside another monitor's picture.
-        var windows = ScreenText.Monitors().Select(m => new SnipWindow(m, ScreenText.Capture(m))).ToList();
+        var virtualScreen = System.Windows.Forms.SystemInformation.VirtualScreen;
+        var area = new Int32Rect(virtualScreen.X, virtualScreen.Y, virtualScreen.Width, virtualScreen.Height);
+        var window = new SnipWindow(area, ScreenText.Capture(area));
         var result = new TaskCompletionSource<BitmapSource?>();
-        bool closing = false;
-        foreach (var window in windows)
-        {
-            window.Closed += (_, _) =>
-            {
-                if (closing) return;
-                closing = true;
-                foreach (var other in windows.Where(w => w != window)) other.Close();
-                result.TrySetResult(window.Cropped);
-            };
-            window.Show();
-        }
-        if (windows.Count == 0) result.TrySetResult(null);
+        window.Closed += (_, _) => result.TrySetResult(window.Cropped);
+        window.Show();
         return result.Task;
     }
 
+    // Keeps the instructions on the main monitor, not in a gap between monitors.
+    private void PlaceHint()
+    {
+        var main = System.Windows.Forms.Screen.PrimaryScreen?.Bounds;
+        if (main is not { } m || ActualWidth <= 0 || _area.Width <= 0) return;
+        double scaleX = ActualWidth / _area.Width, scaleY = ActualHeight / _area.Height;
+        Hint.Margin = new Thickness((m.X - _area.X) * scaleX, (m.Y - _area.Y) * scaleY + 24, 0, 0);
+        Hint.Width = m.Width * scaleX;
+    }
+
     // Window positions are given in physical pixels, which is what the monitor list uses.
-    private void CoverMonitor() =>
+    private void Cover() =>
         SetWindowPos(new WindowInteropHelper(this).Handle, new IntPtr(-1) /* topmost */,
-            _monitor.X, _monitor.Y, _monitor.Width, _monitor.Height, 0x0010 /* no activate */);
+            _area.X, _area.Y, _area.Width, _area.Height, 0x0010 /* no activate */);
 
     [DllImport("user32.dll")]
     private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);

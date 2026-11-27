@@ -56,6 +56,7 @@ public class RelayRequest
     [JsonPropertyName("conversation_id")] public string ConversationId { get; set; } = "";
     [JsonPropertyName("messages")] public List<RelayMessage> Messages { get; set; } = new();
     [JsonPropertyName("images")] public List<string> Images { get; set; } = new();
+    [JsonPropertyName("created")] public long Created { get; set; } // unix ms, so old requests can't be replayed
 }
 
 public class RelayUsage
@@ -83,6 +84,7 @@ public class ProcessStatus
     [JsonPropertyName("codex_active")] public bool CodexActive { get; set; }
     [JsonPropertyName("claude_jobs")] public int ClaudeJobs { get; set; }
     [JsonPropertyName("codex_jobs")] public int CodexJobs { get; set; }
+    [JsonPropertyName("check_ok")] public bool CheckOk { get; set; } = true; // false = the process list couldn't be read
 }
 
 public class Heartbeat
@@ -90,6 +92,22 @@ public class Heartbeat
     [JsonPropertyName("status")] public string Status { get; set; } = "";
     [JsonPropertyName("timestamp")] public long Timestamp { get; set; }
     [JsonPropertyName("processes")] public ProcessStatus Processes { get; set; } = new();
+    [JsonPropertyName("is_processing")] public bool IsProcessing { get; set; }
+    [JsonPropertyName("encrypted")] public bool? Encrypted { get; set; }
+    [JsonPropertyName("key_id")] public string? KeyId { get; set; }
+    [JsonPropertyName("diagnostics")] public ServerDiagnostics? Diagnostics { get; set; }
+}
+
+public class EngineDiagnostic
+{
+    [JsonPropertyName("ok")] public bool Ok { get; set; } = true;
+    [JsonPropertyName("message")] public string Message { get; set; } = "";
+}
+
+public class ServerDiagnostics
+{
+    [JsonPropertyName("claude")] public EngineDiagnostic? Claude { get; set; }
+    [JsonPropertyName("codex")] public EngineDiagnostic? Codex { get; set; }
 }
 
 public class EngineUsage

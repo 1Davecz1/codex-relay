@@ -59,9 +59,9 @@ public partial class MainWindow
         Sandbox.Width = 420;
         // Widen the window to make room (as far as the screen allows), so the chat keeps its size.
         _widenedBy = 0;
-        if (WindowState == WindowState.Normal)
+        var screen = SystemParameters.WorkArea; // of the main monitor
+        if (WindowState == WindowState.Normal && Left + ActualWidth / 2 >= screen.Left && Left + ActualWidth / 2 <= screen.Right)
         {
-            var screen = SystemParameters.WorkArea;
             _widenedBy = Math.Max(0, Math.Min(Sandbox.Width, screen.Width - ActualWidth));
             Width = ActualWidth + _widenedBy;
             if (Left + Width > screen.Right) Left = Math.Max(screen.Left, screen.Right - Width);

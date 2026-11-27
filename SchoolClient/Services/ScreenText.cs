@@ -50,6 +50,14 @@ public static class ScreenText
         var engine = OcrEngine.TryCreateFromUserProfileLanguages()
             ?? throw new InvalidOperationException("No Windows OCR language is installed (Settings > Time & language > Language).");
 
+        // The OCR engine has a size limit, so very large selections are scaled down.
+        int longest = Math.Max(image.PixelWidth, image.PixelHeight);
+        if (longest > OcrEngine.MaxImageDimension)
+        {
+            double scale = (double)OcrEngine.MaxImageDimension / longest;
+            image = new TransformedBitmap(image, new System.Windows.Media.ScaleTransform(scale, scale));
+        }
+
         // Small snips are read much better when enlarged first.
         if (image.PixelHeight < 200 && image.PixelWidth * 2 <= OcrEngine.MaxImageDimension)
             image = new TransformedBitmap(image, new System.Windows.Media.ScaleTransform(2, 2));

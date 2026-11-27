@@ -62,23 +62,37 @@ Auto-Clipboard is opt-in: copied text fills an empty composer, and additional cl
 Press Send to submit each draft. Turning capture off clears the queue. Capture also switches off in the editor,
 mini-widget, tray and click-through HUD. Scratch text remains available when switching views in the same session.
 
-### Features
+### Streaming and encryption
+
+- Answers appear while they are written. HomeServer appends pieces to `Data\out\response_<ID>.stream` and writes
+  `response_<ID>.json` once at the end. Claude streams word by word; Codex usually delivers whole messages.
+- Requests, streams, answers and pictures are AES-256-GCM encrypted when both sides have the same 32-byte key (base64):
+  - home PC: `HomeServer\.env` → `RELAY_KEY=...` (restart HomeServer after changing it)
+  - client PC: `%LOCALAPPDATA%\RelayClient\appsettings.json` → `{ "RelayKey": "..." }` (preferred), or
+    `appsettings.json` next to `RelayClient.exe`.
+  Never keep the key on the shared drive: if the `.exe` runs from there, use the `%LOCALAPPDATA%` file.
+  Both key files are listed in `.gitignore`.
+- With a key, plain, changed, renamed, replayed or day-old requests are refused (`.bad`), and the client refuses
+  answers it can't decrypt. Without a key everything works unencrypted. The legacy SchoolClient can't talk to an
+  encrypting HomeServer.
+- Not encrypted: `heartbeat.json`, `usage.json`, and files each PC keeps locally (saved chats, history cache).
 
 - **Model switch** (top right): Claude Code or ChatGPT Codex. A chat can switch engines; the history goes along.
 - **Memory**: every request sends the whole conversation in `messages`. **New Chat** starts a new `conversation_id`.
   Error replies are shown but not sent back as context.
 - **Watcher status** (sidebar): green *Watcher Online* (heartbeat updating), amber *Drive Only* (folder reachable,
   HomeServer not running), red *Offline* (folder not reachable).
-- **CLI badges**: *Running* when `claude.exe` / `codex.exe` is running on the home PC or a relay job is active.
-  Note: the Claude and Codex desktop apps run these same executables, so the badge is also green while those apps are open.
+- **CLI badges**: *Running* only while HomeServer is executing a request with that CLI (`is_processing`).
+- **Server warnings**: HomeServer checks both CLI logins at start and every 5 minutes. A missing login, a used-up
+  quota or different encryption keys show as an amber banner. Remaining quota can't be queried in advance.
 - **Usage & Quota**: tokens, requests, errors, cost estimate and the last status per engine for today
   (*OK*, *Limit reached*, *Not logged in*, *CLI not found*). The CLIs don't report remaining quota.
 - **Saved chats** in the sidebar, one file per chat: `saved_chats\chat_<GUID>.json`
   (`id`, `title`, `is_pinned`, `created_at`, `updated_at`, `model`, `messages`). Pinned chats first, then most
   recently used. Right-click: *Pin to Top* / *Unpin*, *Rename Chat*, *Delete Chat*.
 - **Auto title**: the first message's first words (up to 6 words, 30 characters). A renamed chat keeps its name.
-- **Typewriter**: new answers appear word by word (20 ms per word). Click the answer to show it all. The view
-  follows the text unless you scroll up.
+- **Typewriter**: an answer that didn't stream appears word by word. Click it to show it all. The view follows
+  the text unless you scroll up.
 - **Code blocks** in a dark box with **Copy Code**. Right-click any message to copy it.
 - **Attachments**: drag and drop, paste (Ctrl+V), or *Attach*. Images are saved as `Data\in\image_<ID>.png` and
   listed in `images`. Text/code files (`.txt .json .cs .lua .md .js .ts .py .xaml .xml .html .css .csv .log`, up to
@@ -88,11 +102,14 @@ mini-widget, tray and click-through HUD. Scratch text remains available when swi
 - **Context bar**: estimate (~4 characters per token, ~1,000 per image) against 128k. HomeServer itself replays at
   most `maxHistoryMessages` (20) and `maxHistoryChars` (40,000), so very long chats are trimmed before that.
 - **Code Sandbox**: *Sandbox* or *Inspect in Sandbox*. Line numbers, basic highlighting, JSON and bracket checks and
-  a log. It does **not** run code.
-- **Screen Snip OCR**: Alt+S or the *Snip* button. Drag over text on any monitor; Windows OCR puts it in the
+  a log. **Run Snippet** (C# only) asks first, then runs the code with Roslyn in a separate process and shows its
+  output or compile errors. It is stopped after 10 seconds. This is **not** a security sandbox: the code has your
+  Windows permissions, so read AI-written code before running it.
+- **Screen Snip OCR**: Alt+S or the *Snip* button. One overlay covers all monitors; Windows OCR puts it in the
   input box. Nothing is sent until you press Send.
 - **Inject to X:\\**: on every code block. Saves to `X:\`, `X:\Roblox\`, `X:\Projects\` or a chosen folder, with the
-  extension picked from the code language. Asks before replacing a file. When `X:` is offline, `Codex\Injected\`
+  extension picked from the code language. An existing file is only replaced after a side-by-side comparison
+  (red = removed, green = added) and *Confirm Overwrite*. When `X:` is offline, `Codex\Injected\`
   is offered and preselected.
 - **Error banner**: failed requests show an amber (limit, timeout) or red (not logged in, other errors) banner.
 - **Mini-widget**: the *Mini* button gives a small always-on-top bar with status, prompt box and latest answer.
@@ -124,14 +141,20 @@ Response `Data\out\response_<ID>.json`:
   "engine_status": "OK", "usage": { "input_tokens": 1200, "output_tokens": 300, "cost_usd": 0.01 }, "duration_ms": 5400 }
 ```
 
+With encryption on, request, response and stream lines are `RLY1.<nonce>.<ciphertext>.<tag>` (base64, AES-256-GCM,
+bound to `req:<id>`, `res:<id>` or `stm:<id>:<line>`), requests carry `created` (unix ms), and pictures travel as
+`Data\in\<name>.enc`. A stream line decrypts to `{"seq": 0, "text": "..."}`.
+
 Heartbeat `Data\heartbeat.json`:
 
 ```json
-{ "status": "online", "timestamp": 1795765844375,
-  "processes": { "claude_active": true, "codex_active": false, "claude_jobs": 0, "codex_jobs": 0 } }
+{ "status": "online", "timestamp": 1795765844375, "is_processing": true,
+  "processes": { "claude_active": true, "codex_active": false, "claude_jobs": 1, "codex_jobs": 0 },
+  "encrypted": true, "key_id": "1a2b3c4d",
+  "diagnostics": { "claude": { "ok": true, "message": "" }, "codex": { "ok": true, "message": "" } } }
 ```
 
 ## How each CLI is called
 
-- Claude: `claude -p --output-format json` with the prompt on stdin (`--add-dir Data\in --allowedTools Read` when images are attached).
+- Claude: `claude -p --output-format stream-json --verbose --include-partial-messages` with the prompt on stdin (`--add-dir <picture folder> --allowedTools Read` when images are attached).
 - Codex: `codex exec --json --skip-git-repo-check --sandbox read-only -C workspace -` with the prompt on stdin (`-i <image>` per image).

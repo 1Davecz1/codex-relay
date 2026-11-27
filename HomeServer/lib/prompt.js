@@ -45,9 +45,15 @@ function buildPrompt(messages, imagePaths, config) {
   }
   parts.push(`[User]:\n${body(latest)}`);
   if (imagePaths.length > 0) {
-    parts.push("The user attached these image files. Open and look at them before answering:\n" + imagePaths.join("\n"));
+    parts.push("Image files attached in this conversation (oldest first). Open and look at them before answering:\n" + imagePaths.join("\n"));
   }
   return parts.join("\n\n");
 }
 
-module.exports = { buildPrompt, ENGINE_NAMES };
+// The newest `limit` picture names used anywhere in the conversation (newest message last).
+function imageNames(job, limit) {
+  const all = [...(job.messages || []).flatMap((m) => (m && Array.isArray(m.images) ? m.images : [])), ...(job.images || [])];
+  return [...new Set(all.filter((n) => typeof n === "string"))].slice(-limit);
+}
+
+module.exports = { buildPrompt, imageNames, ENGINE_NAMES };

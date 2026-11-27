@@ -9,7 +9,8 @@ namespace SchoolClient.Controls;
 // A read-only look at one code block. It checks and saves code but deliberately never executes it.
 public partial class SandboxPanel : UserControl
 {
-    private string _code = "";
+    private string _code = "";      // as shown (tabs widened)
+    private string _original = "";  // exactly as received: used for Copy and Inject
     private string _language = "";
 
     public event Action? CloseRequested;
@@ -17,13 +18,14 @@ public partial class SandboxPanel : UserControl
     public SandboxPanel()
     {
         InitializeComponent();
-        Actions.Children.Add(Spaced(ClipboardButton.Create("Copy Code", () => _code)));
+        Actions.Children.Add(Spaced(ClipboardButton.Create("Copy Code", () => _original)));
         Actions.Children.Add(Spaced(MakeButton(@"Inject to X:\", Inject)));
         Actions.Children.Add(Spaced(MakeButton("Check", Check)));
     }
 
     public void ShowCode(string code, string language)
     {
+        _original = code;
         _code = code.Replace("\r\n", "\n").Replace("\t", "    ");
         _language = language;
 
@@ -92,7 +94,7 @@ public partial class SandboxPanel : UserControl
     private void Inject()
     {
         if (_code.Length == 0) return;
-        var dialog = new InjectWindow(_language, _code) { Owner = Window.GetWindow(this) };
+        var dialog = new InjectWindow(_language, _original) { Owner = Window.GetWindow(this) };
         if (dialog.ShowDialog() == true) Log("✔ Injected: " + dialog.SavedPath);
     }
 

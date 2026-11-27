@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.IO;
+using System.Text;
 
 namespace RelayClient.Services;
 
@@ -18,8 +20,24 @@ public static class AttachmentReader
     {
         var info = new FileInfo(path);
         if (info.Length > MaxTextBytes) throw new IOException($"{info.Name} is larger than {MaxTextBytes / 1024} KB.");
-        string content = File.ReadAllText(path); // detects UTF-8 / UTF-16 byte order marks
+        string content = Decode(FileRetry.Run(() => File.ReadAllBytes(path)));
         if (content.Contains('\0')) throw new IOException($"{info.Name} isn't a text file.");
         return new FileAttachment { Name = info.Name, Content = content };
+    }
+
+    // UTF-8 / UTF-16 first; otherwise the Windows code page of this PC (1250 on a Czech system).
+    private static string Decode(byte[] bytes)
+    {
+        bool utf16 = bytes.Length >= 2 && ((bytes[0] == 0xFF && bytes[1] == 0xFE) || (bytes[0] == 0xFE && bytes[1] == 0xFF));
+        try
+        {
+            using var reader = new StreamReader(new MemoryStream(bytes), new UTF8Encoding(false, !utf16), true);
+            return reader.ReadToEnd();
+        }
+        catch (DecoderFallbackException)
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            return Encoding.GetEncoding(CultureInfo.CurrentCulture.TextInfo.ANSICodePage).GetString(bytes);
+        }
     }
 }
