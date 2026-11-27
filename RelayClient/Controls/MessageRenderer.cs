@@ -2,6 +2,7 @@ using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -46,7 +47,7 @@ public static class MessageRenderer
         foreach (string image in message.Images) stack.Children.Add(BuildImage(image));
         foreach (var file in message.Files) stack.Children.Add(BuildFileChip(file));
         foreach (var part in Split(message.Content))
-            stack.Children.Add(part.IsCode ? BuildCode(part.Text, part.Language, writer, !isUser) : BuildText(part.Text, writer));
+            stack.Children.Add(part.IsCode ? BuildCode(part.Text, part.Language, writer, !isUser) : BuildText(part.Text, writer, isUser, message.Content));
 
         var bubble = new Border
         {
@@ -111,15 +112,65 @@ public static class MessageRenderer
 
     // ---- plain text with light Markdown ----------------------------------------------------------
 
-    private static UIElement BuildText(string text, Typewriter? writer)
+    // Selectable text - muzes zkopirovat jen par slov a neseris celej prompt
+    // Read-only, no box and no focus frame, so it looks like plain text but the mouse can highlight it.
+    public static T Selectable<T>(T box) where T : TextBoxBase
     {
-        var block = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = Brush("#F2F2F2"), FontSize = 14, LineHeight = 21 };
-        FillText(block, text);
-        writer?.Add(block, text, shown => FillText(block, shown));
-        return block;
+        box.IsReadOnly = true;                 // cist jo, prepisovat ne
+        box.IsUndoEnabled = false;             // neni co vracet, setri pamet
+        box.Background = Brushes.Transparent;  // zadny bily ramecek, splyne s bublinou
+        box.BorderThickness = new Thickness(0);
+        box.Padding = new Thickness(0);
+        box.FocusVisualStyle = null;
+        box.Cursor = Cursors.IBeam;
+        box.SelectionBrush = Brush("#007ACC");
+        box.Foreground = Brush("#F2F2F2");
+        box.FontSize = 14;
+        // A text box swallows the mouse wheel; pass it on so the chat keeps scrolling.
+        box.PreviewMouseWheel += (_, e) =>
+        {
+            e.Handled = true;
+            (box.Parent as UIElement)?.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = UIElement.MouseWheelEvent });
+        };
+        return box;
     }
 
-    private static void FillText(TextBlock block, string text)
+    // Your own messages: a TextBox (it sizes to its text, so the bubble stays narrow).
+    // Answers: a RichTextBox, which keeps bold, headings and inline code while being selectable.
+    private static UIElement BuildText(string text, Typewriter? writer, bool isUser, string wholeMessage)
+    {
+        if (isUser)
+        {
+            var plain = Selectable(new TextBox { Text = text, TextWrapping = TextWrapping.Wrap });
+            plain.ContextMenu = SelectionMenu(plain, wholeMessage);
+            writer?.Add(plain, text, shown => plain.Text = shown);
+            return plain;
+        }
+
+        var paragraph = new Paragraph { Margin = new Thickness(0), LineHeight = 21 };
+        FillText(paragraph, text);
+        var rich = Selectable(new RichTextBox { Margin = new Thickness(-5, 0, -5, 0) }); // cancels the editor's built-in side gap
+        rich.Document = new FlowDocument(paragraph)
+        {
+            PagePadding = new Thickness(0),
+            TextAlignment = TextAlignment.Left,
+            FontFamily = SystemFonts.MessageFontFamily,
+            FontSize = 14,
+        };
+        rich.ContextMenu = SelectionMenu(rich, wholeMessage);
+        writer?.Add(rich, text, shown => FillText(paragraph, shown));
+        return rich;
+    }
+
+    private static ContextMenu SelectionMenu(TextBoxBase box, string wholeMessage)
+    {
+        var menu = CopyMenu(wholeMessage);
+        menu.Items.Insert(0, new MenuItem { Header = "Copy selection", Command = ApplicationCommands.Copy, CommandTarget = box });
+        menu.Items.Insert(1, new MenuItem { Header = "Select all", Command = ApplicationCommands.SelectAll, CommandTarget = box });
+        return menu;
+    }
+
+    private static void FillText(Paragraph block, string text)
     {
         block.Inlines.Clear();
         var lines = text.Split('\n');

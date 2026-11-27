@@ -10,13 +10,13 @@ namespace RelayClient;
 public sealed class LiveReply
 {
     private readonly TextBlock _header = new() { FontStyle = FontStyles.Italic, Foreground = MessageRenderer.Brush("#9A9A9A") };
-    private readonly TextBlock _body = new()
+    // Selectable text - muzes zkopirovat jen par slov a neseris celej prompt (i behem streamovani)
+    private readonly TextBox _body = MessageRenderer.Selectable(new TextBox
     {
         TextWrapping = TextWrapping.Wrap,
-        Foreground = MessageRenderer.Brush("#E8E8E8"),
         Margin = new Thickness(0, 6, 0, 0),
         Visibility = Visibility.Collapsed,
-    };
+    });
     private readonly StringBuilder _text = new();
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DateTime _started = DateTime.Now;
@@ -48,7 +48,7 @@ public sealed class LiveReply
     public void Append(string piece)
     {
         _text.Append(piece);
-        _body.Text = Text;
+        _body.AppendText(piece); // appending keeps what you have highlighted
         _body.Visibility = Visibility.Visible;
         UpdateHeader();
     }
