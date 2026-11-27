@@ -6,7 +6,7 @@ DevRelay AI connects a Windows chat client to **Claude Code** and **ChatGPT Code
 
 - **Server PC:** Windows, Node.js 18+, and internet access. Install the CLI tools you plan to use with `npm install -g @anthropic-ai/claude-code` and `npm install -g @openai/codex`.
 - **Client PC:** Windows 10 or 11 (x64) and the .NET 8 Desktop Runtime (x64). Install the .NET 8 SDK to build from source.
-- **Shared storage:** Both programs need read and write access to the same `Data` folder. For example, the server can use `C:\ClaudeCode\Codex\Data` while the client sees that same folder as `X:\Codex\Data`.
+- **Shared storage:** Both programs need read and write access to the same `Data` folder. For a mapped installation, both can use `X:\Data`.
 
 ## ⚡ Quickstart
 
@@ -39,7 +39,7 @@ Set the shared folder in `RelayClient\bin\settings.json` beside the executable. 
 
 ```json
 {
-  "DataDir": "X:\\Codex\\Data"
+  "DataDir": "X:\\Data"
 }
 ```
 

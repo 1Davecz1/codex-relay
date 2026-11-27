@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace SchoolClient.Services;
 
-// Where everything lives. Layout (same at C:\ClaudeCode\Codex and at X:\Codex):
+// Where everything lives. Layout (same at X:\RelayClient and at X:\RelayClient):
 //   <root>\Data\in, Data\out, Data\heartbeat.json, Data\usage.json   (shared with HomeServer)
 //   <root>\SchoolClient\saved_chats\                                  (saved conversations)
 //   <root>\SchoolClient\bin\SchoolClient.exe                          (published app)
@@ -13,7 +13,7 @@ public static class AppPaths
     public static string Root { get; }
     public static string DataDir { get; }
     public static string? Notice { get; }   // set when a fallback folder is in use
-    private const string HomeData = @"C:\ClaudeCode\Codex\Data";
+    private const string HomeData = @"X:\RelayClient\Data";
     public static string InDir => Path.Combine(DataDir, "in");
     public static string OutDir => Path.Combine(DataDir, "out");
     public static string HeartbeatFile => Path.Combine(DataDir, "heartbeat.json");

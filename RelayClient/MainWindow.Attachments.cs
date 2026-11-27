@@ -63,7 +63,7 @@ public partial class MainWindow
     {
         string text = string.Join(";", AttachmentReader.TextExtensions.Select(x => "*" + x));
         string images = string.Join(";", AttachmentReader.ImageExtensions.Select(x => "*" + x));
-        var dialog = new OpenFileDialog { Filter = $"Images and text files|{images};{text}", Multiselect = true };
+        var dialog = new OpenFileDialog { Filter = $"All files|*.*|Images and text files|{images};{text}", Multiselect = true };
         if (dialog.ShowDialog(this) == true) AttachPaths(dialog.FileNames);
     }
 
@@ -72,15 +72,22 @@ public partial class MainWindow
     {
         if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return; // dragged text keeps working normally
         e.Effects = DragDropEffects.Copy;
+        DropOverlay.Visibility = Visibility.Visible;
+        dropOverlayTimer.Stop();
+        dropOverlayTimer.Start();
         e.Handled = true;
     }
 
     private void Window_Drop(object sender, DragEventArgs e)
     {
+        DropOverlay.Visibility = Visibility.Collapsed;
         if (e.Data.GetData(DataFormats.FileDrop) is not string[] files) return;
         e.Handled = true;
         AttachPaths(files);
     }
+
+    private readonly System.Windows.Threading.DispatcherTimer dropOverlayTimer =
+        new() { Interval = TimeSpan.FromMilliseconds(320) };
 
     public void AttachPaths(IEnumerable<string> paths)
     {
@@ -90,8 +97,7 @@ public partial class MainWindow
             try
             {
                 if (AttachmentReader.IsImage(path)) AttachImage(() => Relay.ImportImageFile(path));
-                else if (AttachmentReader.IsText(path)) AttachText(AttachmentReader.ReadText(path));
-                else problems.Add($"{Path.GetFileName(path)}: this file type isn't supported.");
+                else AttachText(AttachmentReader.ReadFile(path));
             }
             catch (Exception ex)
             {
@@ -133,7 +139,8 @@ public partial class MainWindow
     {
         _pendingFiles.Add(file);
         var icon = new TextBlock { Text = "📄", FontSize = 22, Foreground = Res("Text"), VerticalAlignment = VerticalAlignment.Center };
-        AddChip(icon, file.Name, () => _pendingFiles.Remove(file));
+        AddChip(icon, file.MetadataOnly ? file.Name + " · reference" : file.Name,
+            () => _pendingFiles.Remove(file));
     }
 
     // A preview chip: thumbnail or icon, file name, and an X to remove it.

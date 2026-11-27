@@ -36,8 +36,12 @@ async function runBasic(key, prompt, images, timeoutMs, model = MODEL, maxTokens
     const data = await response.json();
     const text = data.choices?.[0]?.message?.content?.trim();
     if (!text) return failure("OpenAI API returned no answer.");
-    return { ok: true, model: "basic", text, status: "OK", error: null,
-      usage: { input_tokens: data.usage?.prompt_tokens || 0, output_tokens: data.usage?.completion_tokens || 0 } };
+    const usage = data.usage && {
+      input_tokens: data.usage.prompt_tokens,
+      output_tokens: data.usage.completion_tokens,
+      total_tokens: data.usage.total_tokens,
+    };
+    return { ok: true, model: "basic", modelUsed: data.model || model, text, status: "OK", error: null, usage };
   } catch (error) {
     if (error.name === "TimeoutError" || error.name === "AbortError") return failure("OpenAI API request timed out.", "Timed out");
     return failure("Could not complete the Basic ChatGPT request. Check the server connection and attachments.");

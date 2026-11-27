@@ -11,7 +11,7 @@ namespace RelayClient.Services;
 // With a key (see RelayCrypto) all three, and pictures, are encrypted.
 public static class Relay
 {
-    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions Json = new();
 
     public static string NewId() => $"{DateTime.Now:yyyyMMdd_HHmmss_fff}_{Guid.NewGuid().ToString("N")[..6]}";
 
@@ -63,6 +63,19 @@ public static class Relay
     {
         Directory.CreateDirectory(AppPaths.InDir);
         if (RelayCrypto.Enabled) SendPictures(request);
+        long embedded = 0;
+        foreach (string name in request.Images.Distinct())
+        {
+            if (!System.Text.RegularExpressions.Regex.IsMatch(name, @"\Aimage_[A-Za-z0-9_-]{1,80}\.png\z")) continue;
+            string file = ImagePath(name);
+            if (!File.Exists(file)) continue;
+            long size = new FileInfo(file).Length;
+            if (size > 4 * 1024 * 1024 || embedded + size > 12 * 1024 * 1024) continue;
+            byte[] data = FileRetry.Run(() => File.ReadAllBytes(file));
+            if (data.Length > 4 * 1024 * 1024 || embedded + data.Length > 12 * 1024 * 1024) continue;
+            request.ImageData[name] = Convert.ToBase64String(data);
+            embedded += data.Length;
+        }
         request.Created = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         string json = JsonSerializer.Serialize(request, Json);
         if (RelayCrypto.Enabled) json = RelayCrypto.Seal(json, "req:" + request.Id);
@@ -167,13 +180,13 @@ public static class Relay
     }
 
     private static RelayResponse Failed(RelayRequest request, string error, string? status = null) =>
-        new() { Id = request.Id, Model = request.Model, Status = "error", Error = error, EngineStatus = status };
+        new() { Id = request.Id, Model = request.Provider, Status = "error", Error = error, EngineStatus = status };
 
     // Missing or null fields in the answer are filled in, so the window never meets a null.
     private static RelayResponse Complete(RelayResponse response, RelayRequest request)
     {
         response.Id ??= request.Id;
-        response.Model ??= request.Model;
+        response.Model ??= request.Provider;
         response.Status ??= "error";
         response.Text ??= "";
         if (response.Status == "done" && response.Text.Trim().Length == 0)

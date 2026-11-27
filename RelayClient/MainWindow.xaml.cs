@@ -28,7 +28,6 @@ public partial class MainWindow : Window
     private bool _busy;
     private readonly HistoryCache _history = new(AppPaths.HistoryFile);
     private MiniWindow? _mini;
-    private GlobalHotkey? _snipKey;
     private bool _snipping;
     private bool _exiting;
     private Typewriter? _typewriter;
@@ -54,17 +53,17 @@ public partial class MainWindow : Window
             : SetWindowDisplayAffinity(handle, WDA_NONE);
         if (applied) privacyActive = enable;
         else HintText.Text = $"Windows could not change display protection (error {Marshal.GetLastWin32Error()}).";
-        WindowPrivacy.IsChecked = privacyActive;
     }
-
-    private void PrivacyChanged(object sender, RoutedEventArgs e) =>
-        ApplyPrivacySelection();
-    private void ApplyPrivacySelection() { if (IsLoaded && WindowPrivacy.IsChecked != privacyActive) SetDisplayPrivacy(WindowPrivacy.IsChecked == true); }
 
     public MainWindow()
     {
         InitializeComponent();
-        Loaded += (_, _) => SetDisplayPrivacy(true);
+        dropOverlayTimer.Tick += (_, _) =>
+        {
+            dropOverlayTimer.Stop();
+            DropOverlay.Visibility = Visibility.Collapsed;
+        };
+        Loaded += (_, _) => ApplySettings();
         _chats = new ObservableCollection<ChatSession>(ChatStore.LoadAll());
         ChatList.ItemsSource = _chats;
         SetUpSearch();
@@ -82,8 +81,6 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) =>
         {
             InitializeDesktop();
-            _snipKey = new GlobalHotkey(this, GlobalHotkey.Alt, 0x53 /* S */, () => _ = SnipAsync());
-            if (!_snipKey.Registered) HintText.Text = "Alt+S is used by another program. Use the Snip button instead.";
         };
         Closed += (_, _) =>
         {
@@ -92,7 +89,6 @@ public partial class MainWindow : Window
             _typewriter?.Complete(); // stops its timer
             MessageRenderer.InspectRequested -= InspectCode; // a static event keeps the window alive
             DisposeDesktop();
-            _snipKey?.Dispose();
             Application.Current.Shutdown(); // also closes the hidden mini-widget
         };
     }
@@ -102,7 +98,7 @@ public partial class MainWindow : Window
     {
         var chat = _chats.FirstOrDefault(c => c.Id == chatId);
         if (chat != null) ChatList.SelectedItem = chat;
-        if (codex) ModelCodex.IsChecked = true;
+        if (codex) CmbProvider.SelectedIndex = 1;
         if (usage) Usage_Click(this, new RoutedEventArgs());
         if (help) ShowHelp();
         if (!mini) return this;
@@ -110,20 +106,83 @@ public partial class MainWindow : Window
         return _mini!;
     }
 
-    private string SelectedModel => ModelCodex.IsChecked == true ? "codex" : "claude";
-    private static string ModelName(string model) => model == "codex" ? "ChatGPT Codex" : "Claude Code";
+    private string SelectedModel => (CmbProvider.SelectedItem as ComboBoxItem)?.Tag as string ?? "claude";
+    private static string ModelName(string model) => EngineNames.Label(model);
+
+    // ---- provider / model / effort pickers (input toolbar) ----
+    // Kazdy provider ma svuj seznam modelu; prvni cast je tag (jde na server), druha je jmeno v comboboxu.
+    private static readonly (string Tag, string Name)[] ClaudeModels =
+    {
+        ("opus-5.5", "Opus 5.5"), ("sonnet-5.5", "Sonnet 5.5"), ("fable-5.2", "Fable 5.2 (usage credits)"), ("haiku-5.5", "Haiku 5.5"),
+    };
+    private static readonly (string Tag, string Name)[] CodexModels =
+    {
+        ("gpt-6.2-sol", "GPT-6.2 Sol"), ("gpt-6.2-astra", "GPT-6.2 Astra"), ("gpt-6.1-terra", "GPT-6.1 Terra"), ("gpt-6.1-sol", "GPT-6.1 Sol"),
+        ("gpt-6-astra", "GPT-6 Astra"), ("gpt-6-sol", "GPT-6 Sol"), ("gpt-6-luna", "GPT-6 Luna"), ("gpt-5.6-sol", "GPT-5.6 Sol"),
+        ("gpt-5.6-terra", "GPT-5.6 Terra"), ("gpt-5.6-luna", "GPT-5.6 Luna"),
+    };
+
+    private string SelectedModelTag => (CmbModel.SelectedItem as ComboBoxItem)?.Tag as string ?? "sonnet-5.5";
+    private int SelectedMaxTokens => (CmbMaxTokens.SelectedItem as ComboBoxItem)?.Tag as string == "2000" ? 2000 : 300;
+    // Session persistence: jedno id na cely chat, "+ New Chat" udela novy chat = nove id = cista pamet.
+    private string currentSessionId => _current.Id;
+    private string SelectedEffort => (CmbEffort.SelectedItem as ComboBoxItem)?.Tag as string ?? "medium";
+    private bool _fillingModels; // behem plneni seznamu ignorujeme eventy, jinak by se prepsal ulozeny vyber
+
+    // Naplni modely podle providera; kdyz ulozeny tag do seznamu nepatri, vezme default.
+    private void FillModels(string? tag)
+    {
+        bool codex = SelectedModel == "codex";
+        var models = codex ? CodexModels : ClaudeModels;
+        if (!models.Any(m => m.Tag == tag)) tag = codex ? "gpt-6.2-sol" : "sonnet-5.5";
+        _fillingModels = true;
+        CmbModel.Items.Clear();
+        foreach (var (t, name) in models) CmbModel.Items.Add(new ComboBoxItem { Tag = t, Content = name });
+        CmbModel.SelectedItem = CmbModel.Items.OfType<ComboBoxItem>().First(i => (string)i.Tag == tag);
+        _fillingModels = false;
+    }
+
+    private void CmbProvider_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        _current.Model = SelectedModel; // a chat can switch engines and keep its history
+        FillModels(_current.ModelId);
+        _current.ModelId = SelectedModelTag;
+    }
+
+    private void CmbModel_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (IsLoaded && !_fillingModels && CmbModel.SelectedItem != null) _current.ModelId = SelectedModelTag;
+    }
+
+    private void CmbMaxTokens_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (IsLoaded) _current.MaxTokens = SelectedMaxTokens;
+    }
+
+    // Zivy odhad tokenu, at vidis cenu jeste nez to posles.
+    private void InputBox_TextChanged(object sender, TextChangedEventArgs e) =>
+        lblTokenCount.Text = $"~{TextMinifier.EstimateTokens(InputBox.Text)} tokens";
+
+    private void CmbEffort_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (IsLoaded) _current.Effort = SelectedEffort;
+    }
 
     // ==================== Chats ====================
 
     // typed = a freshly received answer that should be revealed word by word.
-    private void ShowChat(ChatSession chat, ChatMessage? typed = null)
+    private void ShowChat(ChatSession chat, ChatMessage? typed = null, bool follow = true)
     {
         _typewriter?.Complete();
         _typewriter = null;
         if (chat != _current) AlertBanner.Visibility = Visibility.Collapsed;
         _current = chat;
-        ModelClaude.IsChecked = chat.Model != "codex";
-        ModelCodex.IsChecked = chat.Model == "codex";
+        CmbMaxTokens.SelectedIndex = chat.MaxTokens == 2000 ? 1 : 0;
+        string? savedModel = chat.ModelId, savedEffort = chat.Effort; // read first: switching provider updates the chat
+        CmbProvider.SelectedIndex = chat.Model == "codex" ? 1 : 0;
+        FillModels(savedModel);
+        CmbEffort.SelectedIndex = savedEffort switch { "low" => 0, "high" => 2, _ => 1 };
         ChatTitle.Text = chat.Title;
         MessagesPanel.Children.Clear();
         foreach (var message in chat.Messages)
@@ -139,7 +198,8 @@ public partial class MainWindow : Window
             _typewriter = writer;
         }
         EmptyHint.Visibility = chat.Messages.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        MessagesScroll.ScrollToEnd();
+        _followTyping = follow;
+        if (follow) { LatestBadge.Visibility = Visibility.Collapsed; MessagesScroll.ScrollToEnd(); }
         _typewriter?.Start();
         UpdateContextBar();
     }
@@ -150,13 +210,17 @@ public partial class MainWindow : Window
     private void FollowTyping()
     {
         if (_followTyping) MessagesScroll.ScrollToEnd();
+        else LatestBadge.Visibility = Visibility.Visible;
     }
 
     private void Messages_ScrollChanged(object sender, ScrollChangedEventArgs e)
     {
         // Only react to the user's own scrolling, not to the content growing.
-        if (e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0)
+        if (e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0 && e.VerticalChange != 0)
+        {
             _followTyping = MessagesScroll.VerticalOffset >= MessagesScroll.ScrollableHeight - 24;
+            if (_followTyping) LatestBadge.Visibility = Visibility.Collapsed;
+        }
     }
 
     private void NewChat_Click(object sender, RoutedEventArgs e)
@@ -222,11 +286,6 @@ public partial class MainWindow : Window
         NoMatchText.Visibility = ChatList.Items.Count == 0 && ChatFilterBox.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void Model_Checked(object sender, RoutedEventArgs e)
-    {
-        if (IsLoaded) _current.Model = SelectedModel; // a chat can switch engines and keep its history
-    }
-
     // A failed save keeps the chat on screen and says why, instead of losing the answer.
     private void TrySaveChat(ChatSession chat)
     {
@@ -252,8 +311,8 @@ public partial class MainWindow : Window
 
     private async Task SendAsync()
     {
-        string text = InputBox.Text.Trim();
-        if (_busy || (text.Length == 0 && _pendingImages.Count == 0 && _pendingFiles.Count == 0)) return;
+        string text = TextMinifier.Minify(InputBox.Text);
+        if (panicRunning || _busy || (text.Length == 0 && _pendingImages.Count == 0 && _pendingFiles.Count == 0)) return;
         if (!Directory.Exists(AppPaths.DataDir))
         {
             MessageBox.Show($"The Data folder can't be reached:\n{AppPaths.DataDir}\n\nCheck the drive, or set DataDir in settings.json.", "Offline");
@@ -261,6 +320,9 @@ public partial class MainWindow : Window
         }
 
         string model = SelectedModel;
+        string modelTag = SelectedModelTag, effort = SelectedEffort;
+        int maxTokens = SelectedMaxTokens;
+        (_current.ModelId, _current.Effort, _current.MaxTokens) = (modelTag, effort, maxTokens);
         var userMessage = new ChatMessage
         {
             Role = "user",
@@ -280,14 +342,21 @@ public partial class MainWindow : Window
         var request = new RelayRequest
         {
             Id = Relay.NewId(),
-            Model = model,
-            ConversationId = _current.Id,
+            AllowFallback = settings.AutoFallback,
+            AppContext = settings.InjectKnowledge ? AppKnowledgeBase.Describe(settings.Hotkeys) : null,
+            Provider = model,   // ktery CLI to dostane
+            Model = modelTag,   // presne ktery model ma server pouzit (levny vs. drahy)
+            Effort = effort,    // jak moc ma premyslet; mensi effort = min tokenu
+            MaxTokens = maxTokens,
+            ConversationId = currentSessionId,
+            // Jedno session id na cely chat: server si podle nej drzi historii a nezacina od nuly. "+ New Chat" = nove id.
+            SessionId = currentSessionId,
             Images = userMessage.Images,
             // The whole conversation goes along every time, so follow-up questions keep their context.
             Messages = _current.Messages.Where(m => !m.IsError).Select(m => new RelayMessage
             {
                 Role = m.Role,
-                Content = m.Content,
+                Content = TextMinifier.Minify(m.Content),
                 Model = m.Model,
                 Images = m.Images,
                 Files = m.Files,
@@ -299,19 +368,37 @@ public partial class MainWindow : Window
         _followTyping = true;
         var live = ShowThinking(model);
         RelayResponse response;
+        using var cancellation = new CancellationTokenSource();
+        relayCancellation = cancellation;
+        sessionRequests.Add(request.Id);
         try
         {
-            response = await Relay.SendAsync(request, AnswerTimeout, CancellationToken.None, piece =>
+            activeRelay = Relay.SendAsync(request, AnswerTimeout, cancellation.Token, piece =>
             {
                 live.Append(piece);
                 FollowTyping();
                 string text = live.Text;
                 _mini?.ShowSnippet(text.Length > 140 ? "…" + text[^140..] : text);
             });
+            response = await activeRelay;
+            cancellation.Token.ThrowIfCancellationRequested();
+            if (response.Status == "done") sessionRequests.Remove(request.Id);
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            live.Stop();
+            MessagesPanel.Children.Remove(live.Bubble);
+            SetBusy(false);
+            return;
         }
         catch (Exception ex)
         {
             response = new RelayResponse { Status = "error", Error = ex.Message };
+        }
+        finally
+        {
+            relayCancellation = null;
+            activeRelay = null;
         }
         live.Stop();
         SetBusy(false);
@@ -322,20 +409,21 @@ public partial class MainWindow : Window
         var reply = new ChatMessage
         {
             Role = "assistant",
-            Model = model,
+            Model = ok && response.Model == "basic" ? "basic" : model,
             // a failed answer keeps what had already arrived
             Content = ok ? response.Text : (streamed.Length > 0 ? streamed + "\n\n" : "") + $"**{response.EngineStatus ?? "Error"}:** {response.Error}",
             IsError = !ok,
+            Usage = ok ? response.Usage : null, // presna cisla ze serveru, zadny odhad
         };
         _current.Messages.Add(reply);
         SaveCurrent(); // on disk before the animation starts
         double position = MessagesScroll.VerticalOffset;
         bool follow = _followTyping;
         // text that was already shown live isn't typed out a second time
-        ShowChat(_current, ok && IsVisible && streamed.Length == 0 ? reply : null);
-        if (!follow) MessagesScroll.ScrollToVerticalOffset(position);
+        ShowChat(_current, ok && IsVisible && streamed.Length == 0 && response.Model != "basic" ? reply : null, follow);
+        if (!follow) { MessagesScroll.ScrollToVerticalOffset(position); LatestBadge.Visibility = Visibility.Visible; }
         _mini?.ShowSnippet(ok ? response.Text : response.Error ?? "Error");
-        if (ok) CacheAnswer(model, userMessage.Content, response.Text);
+        if (ok) CacheAnswer(reply.Model ?? model, userMessage.Content, response.Text);
         LoadNextClip();
         if (IsVisible) InputBox.Focus();
     }
@@ -352,9 +440,15 @@ public partial class MainWindow : Window
             : "On the home PC, run claude and type /login.");
         AlertText.Text = detail + tip;
         AlertBanner.Visibility = Visibility.Visible;
+        AlertBanner.BeginAnimation(OpacityProperty, Fade(0, 1, 150));
     }
 
-    private void CloseAlert_Click(object sender, RoutedEventArgs e) => AlertBanner.Visibility = Visibility.Collapsed;
+    private void CloseAlert_Click(object sender, RoutedEventArgs e)
+    {
+        var fade = Fade(AlertBanner.Opacity, 0, 120);
+        fade.Completed += (_, _) => AlertBanner.Visibility = Visibility.Collapsed;
+        AlertBanner.BeginAnimation(OpacityProperty, fade);
+    }
 
     private void CacheAnswer(string model, string question, string answer)
     {
@@ -377,8 +471,8 @@ public partial class MainWindow : Window
         SendButton.IsEnabled = !busy;
         NewChatButton.IsEnabled = !busy;
         ChatList.IsEnabled = !busy;
-        ModelClaude.IsEnabled = !busy;
-        ModelCodex.IsEnabled = !busy;
+        CmbProvider.IsEnabled = CmbModel.IsEnabled = CmbEffort.IsEnabled = CmbMaxTokens.IsEnabled = !busy;
+        BtnNewChat.IsEnabled = !busy;
         if (busy) _mini?.ShowSnippet($"{ModelName(SelectedModel)} is thinking…");
     }
 
@@ -538,7 +632,7 @@ public partial class MainWindow : Window
 
     private static readonly (string Title, string How, string What)[] Guide =
     {
-        ("Model Switcher", "Claude Code | ChatGPT Codex, top right", "Picks which AI answers. A chat keeps its history when you switch."),
+        ("Provider, Model, Effort", "Toolbar under the message box", "Choose Claude Code or Codex, a model, a reasoning effort and an answer length. Switching keeps the current conversation. + New Chat starts over."),
         ("Screen Snip OCR", "Alt + S, or the Snip button", "Drag over text anywhere, across all monitors. The text lands in the input box for you to check and send. Esc cancels."),
         (@"Inject to X:\", "Button on every code block", @"Saves the code to X:\, X:\Roblox\, X:\Projects\ or a folder you choose. Before replacing a file, shows old and new side by side."),
         ("Mini-Widget", "Mini button", "Small always-on-top bar in the screen corner. Type and press Enter. Click it or Expand to go back."),
@@ -597,14 +691,22 @@ public partial class MainWindow : Window
         try { state = await Task.Run(_status.Check); }
         finally { _checkingStatus = false; }
         _watcherState = state;
-        (WatcherDot.Fill, WatcherText.Text) = state switch
+        var (target, label) = state switch
         {
             WatcherState.Online => (Res("Green"), "Watcher Online"),
             WatcherState.DriveOnly => (Res("Amber"), "Drive Only"),
             _ => (Res("Red"), "Offline"),
         };
 
-        _mini?.SetStatus(WatcherDot.Fill, $"{WatcherText.Text} · {ModelName(SelectedModel)}");
+        WatcherText.Text = label;
+        if (target is SolidColorBrush destination && (WatcherDot.Fill is not SolidColorBrush current || current.Color != destination.Color))
+        {
+            var brush = new SolidColorBrush(destination.Color);
+            if (WatcherDot.Fill is SolidColorBrush previous)
+                brush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation(previous.Color, destination.Color, TimeSpan.FromMilliseconds(180)));
+            WatcherDot.Fill = brush;
+        }
+        _mini?.SetStatus(target, $"{WatcherText.Text} · {ModelName(SelectedModel)}");
 
         var processes = state == WatcherState.Online ? _status.LastHeartbeat?.Processes : null;
         if (processes is { CheckOk: false }) processes = null; // show Unknown rather than a false Idle

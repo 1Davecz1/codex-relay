@@ -152,13 +152,16 @@ function parseClaude(r) {
   if (!json) return failure((r.stderr || r.stdout || `claude exited with code ${r.code}`).trim().slice(0, 800), r.stderr);
 
   const u = json.usage || {};
-  const usage = {
+  const usage = json.usage && {
     input_tokens: (u.input_tokens || 0) + (u.cache_creation_input_tokens || 0) + (u.cache_read_input_tokens || 0),
     output_tokens: u.output_tokens || 0,
     cost_usd: json.total_cost_usd || 0,
   };
   if (r.code !== 0 || json.is_error || !json.result) return { ...failure(String(json.result || "Claude Code returned an error."), r.stderr), usage };
-  return { ok: true, text: String(json.result), usage, status: "OK", error: null, sessionId: typeof json.session_id === "string" ? json.session_id : null };
+  const models = Object.keys(json.modelUsage || {});
+  return { ok: true, text: String(json.result), usage, status: "OK", error: null,
+    modelUsed: models.length === 1 ? models[0] : undefined,
+    sessionId: typeof json.session_id === "string" ? json.session_id : null };
 }
 
 // ---- ChatGPT Codex -----------------------------------------------------------------------------

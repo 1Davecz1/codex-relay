@@ -9,7 +9,7 @@ namespace RelayClient;
 // The bubble shown while an answer is on its way: a running clock, then the text as it streams in.
 public sealed class LiveReply
 {
-    private readonly TextBlock _header = new() { FontStyle = FontStyles.Italic, Foreground = MessageRenderer.Brush("#9A9A9A") };
+    private readonly TextBlock _header = new() { FontStyle = FontStyles.Italic, Foreground = MessageRenderer.Brush("#A1A1AA") };
     // Selectable text - muzes zkopirovat jen par slov a neseris celej prompt (i behem streamovani)
     private readonly TextBox _body = MessageRenderer.Selectable(new TextBox
     {
@@ -38,7 +38,7 @@ public sealed class LiveReply
             Padding = new Thickness(14, 10, 14, 10),
             Margin = new Thickness(0, 6, 80, 6),
             CornerRadius = new CornerRadius(10),
-            Background = MessageRenderer.Brush("#333333"),
+            Background = MessageRenderer.Brush("#27272A"),
         };
         _timer.Tick += (_, _) => UpdateHeader();
         UpdateHeader();

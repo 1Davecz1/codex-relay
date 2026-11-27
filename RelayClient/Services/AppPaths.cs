@@ -3,17 +3,16 @@ using System.Text.Json;
 
 namespace RelayClient.Services;
 
-// Where everything lives. Layout (same at C:\ClaudeCode\Codex and at X:\Codex):
+// Where everything lives. Layout under X:\RelayClient:
 //   <root>\Data\in, Data\out, Data\heartbeat.json, Data\usage.json   (shared with HomeServer)
 //   <root>\RelayClient\saved_chats\                                  (saved conversations)
 //   <root>\RelayClient\bin\RelayClient.exe                          (published app)
-// settings.json next to the .exe can point DataDir somewhere else, e.g. "X:\\Codex\\Data".
+// settings.json next to the .exe can point DataDir somewhere else, e.g. "X:\\RelayClient\\Data".
 public static class AppPaths
 {
     public static string Root { get; }
     public static string DataDir { get; }
     public static string? Notice { get; }   // set when a fallback folder is in use
-    private const string HomeData = @"C:\ClaudeCode\Codex\Data";
     public static string InDir => Path.Combine(DataDir, "in");
     public static string OutDir => Path.Combine(DataDir, "out");
     public static string HeartbeatFile => Path.Combine(DataDir, "heartbeat.json");
@@ -28,15 +27,12 @@ public static class AppPaths
     {
         string exeDir = AppContext.BaseDirectory;
         Root = FindRoot(exeDir);
-        string local = Path.Combine(Root, "Data");
-        DataDir = Environment.GetEnvironmentVariable("CODEX_RELAY_DATA") is { Length: > 0 } overrideDir ? Path.GetFullPath(overrideDir) : ReadConfiguredDataDir(exeDir) ?? (!Directory.Exists(local) && Directory.Exists(@"X:\Codex\Data") ? @"X:\Codex\Data" : local);
-        // The configured drive (e.g. X:) isn't mounted: use the local project folder and say so.
-        string drive = Path.GetPathRoot(DataDir) ?? "";
-        if (!Directory.Exists(drive) && Directory.Exists(HomeData))
-        {
-            Notice = $"{drive} isn't reachable, so {HomeData} is used.";
-            DataDir = HomeData;
-        }
+        string? overrideDir = Environment.GetEnvironmentVariable("DATA_DIR");
+        if (string.IsNullOrWhiteSpace(overrideDir)) overrideDir = Environment.GetEnvironmentVariable("CODEX_RELAY_DATA");
+        string defaultData = Root.Equals(@"X:\RelayClient", StringComparison.OrdinalIgnoreCase)
+            ? @"X:\Data" : Path.Combine(Root, "Data");
+        DataDir = !string.IsNullOrWhiteSpace(overrideDir) ? Path.GetFullPath(overrideDir)
+            : ReadConfiguredDataDir(exeDir) ?? defaultData;
         SavedChatsDir = Path.Combine(Root, "RelayClient", "saved_chats");
     }
 

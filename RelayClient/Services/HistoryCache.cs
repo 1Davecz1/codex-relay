@@ -25,6 +25,13 @@ public class HistoryCache
         _entries = Load(file);
     }
 
+    public void Clear()
+    {
+        _entries.Clear();
+        foreach (string file in new[] { _file, _file + ".tmp", _file + ".damaged" })
+            if (Directory.Exists(Path.GetDirectoryName(file))) FileRetry.Run(() => File.Delete(file));
+    }
+
     public void Add(string model, string question, string answer)
     {
         _entries.Insert(0, new HistoryEntry { Model = model, Question = question, Answer = answer });

@@ -16,6 +16,27 @@ public static class AttachmentReader
     public static bool IsText(string path) => TextExtensions.Contains(Path.GetExtension(path).ToLowerInvariant());
     public static bool IsImage(string path) => ImageExtensions.Contains(Path.GetExtension(path).ToLowerInvariant());
 
+    public static FileAttachment ReadFile(string path)
+    {
+        var info = new FileInfo(path);
+        long size = info.Length;
+        // Drag & drop bere všechno. Binárky posíláme jen jako odkaz bez místní cesty.
+        if (size <= MaxTextBytes)
+        {
+            if (IsText(path)) return ReadText(path);
+            byte[] bytes = FileRetry.Run(() => File.ReadAllBytes(path));
+            try
+            {
+                using var reader = new StreamReader(new MemoryStream(bytes), new UTF8Encoding(false, true), true);
+                string text = reader.ReadToEnd();
+                if (!text.Any(c => char.IsControl(c) && c is not ('\r' or '\n' or '\t')))
+                    return new FileAttachment { Name = info.Name, Content = text, SizeBytes = size };
+            }
+            catch (DecoderFallbackException) { }
+        }
+        return new FileAttachment { Name = info.Name, MetadataOnly = true, SizeBytes = size };
+    }
+
     public static FileAttachment ReadText(string path)
     {
         var info = new FileInfo(path);

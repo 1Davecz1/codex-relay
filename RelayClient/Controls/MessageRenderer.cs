@@ -26,7 +26,7 @@ public static class MessageRenderer
         bool isUser = message.Role == "user";
         var stack = new StackPanel();
 
-        string who = isUser ? "You" : message.Model == "codex" ? "ChatGPT Codex" : "Claude Code";
+        string who = isUser ? "You" : EngineNames.Label(message.Model);
         var copy = ClipboardButton.Create("Copy", () => message.Content); // the raw text, Markdown included
         copy.Background = Brushes.Transparent;
         copy.Foreground = Brush("#B8B8B8");
@@ -38,7 +38,7 @@ public static class MessageRenderer
         header.Children.Add(new TextBlock
         {
             Text = $"{who}  ·  {message.Time:HH:mm}",
-            Foreground = Brush(message.IsError ? "#F66151" : "#9A9A9A"),
+            Foreground = Brush(message.IsError ? "#F66151" : "#A1A1AA"),
             FontSize = 11,
             VerticalAlignment = VerticalAlignment.Center,
         });
@@ -49,6 +49,17 @@ public static class MessageRenderer
         foreach (var part in Split(message.Content))
             stack.Children.Add(part.IsCode ? BuildCode(part.Text, part.Language, writer, !isUser) : BuildText(part.Text, writer, isUser, message.Content));
 
+        // Token badge: kolik ta odpoved realne stala.
+        if (!isUser && message.Usage is { } used && used.InputTokens + used.OutputTokens > 0)
+            stack.Children.Add(new TextBlock
+            {
+                Text = $"⚡ {used.InputTokens} in • {used.OutputTokens} out • {used.TotalTokens ?? used.InputTokens + used.OutputTokens} total tokens",
+                Foreground = Brush("#A1A1AA"),
+                FontSize = 11,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Margin = new Thickness(0, 6, 0, 0),
+            });
+
         var bubble = new Border
         {
             Child = stack,
@@ -56,8 +67,8 @@ public static class MessageRenderer
             CornerRadius = new CornerRadius(10),
             Margin = new Thickness(isUser ? 80 : 0, 6, isUser ? 0 : 80, 6),
             HorizontalAlignment = isUser ? HorizontalAlignment.Right : HorizontalAlignment.Stretch,
-            Background = Brush(isUser ? "#3D3D3D" : message.IsError ? "#3A2424" : "#333333"),
-            BorderBrush = Brush(message.IsError ? "#C7162B" : isUser ? "#E95420" : "#444444"),
+            Background = Brush(isUser ? "#3F3F46" : message.IsError ? "#3A2424" : "#27272A"),
+            BorderBrush = Brush(message.IsError ? "#C7162B" : isUser ? "#6366F1" : "#3F3F46"),
             BorderThickness = new Thickness(isUser ? 0 : 1, 0, isUser ? 2 : 0, 0),
         };
         bubble.ContextMenu = CopyMenu(message.Content);
@@ -124,7 +135,7 @@ public static class MessageRenderer
         box.FocusVisualStyle = null;
         box.Cursor = Cursors.IBeam;
         box.SelectionBrush = Brush("#007ACC");
-        box.Foreground = Brush("#F2F2F2");
+        box.Foreground = Brush("#F4F4F5");
         box.FontSize = 14;
         // A text box swallows the mouse wheel; pass it on so the chat keeps scrolling.
         box.PreviewMouseWheel += (_, e) =>
@@ -178,7 +189,13 @@ public static class MessageRenderer
         {
             string line = lines[i];
             var heading = Regex.Match(line, @"^(#{1,6})\s+(.*)$");
-            if (heading.Success)
+            if (line.StartsWith("> ⚠️ **Quota Limit Reached:**", StringComparison.Ordinal))
+            {
+                var warning = new Span { Foreground = Brush("#FFC07B") };
+                AddInlines(warning.Inlines, line[2..]);
+                block.Inlines.Add(warning);
+            }
+            else if (heading.Success)
             {
                 var span = new Span { FontWeight = FontWeights.Bold, FontSize = heading.Groups[1].Length <= 2 ? 17 : 15 };
                 AddInlines(span.Inlines, heading.Groups[2].Value);
@@ -203,7 +220,7 @@ public static class MessageRenderer
             if (piece.StartsWith("**") && piece.EndsWith("**") && piece.Length > 4)
                 inlines.Add(new Run(piece[2..^2]) { FontWeight = FontWeights.Bold });
             else if (piece.StartsWith('`') && piece.EndsWith('`') && piece.Length > 2)
-                inlines.Add(new Run(piece[1..^1]) { FontFamily = Mono, Background = Brush("#1A1A1A"), Foreground = Brush("#F8A26B") });
+                inlines.Add(new Run(piece[1..^1]) { FontFamily = Mono, Background = Brush("#18181B"), Foreground = Brush("#F8A26B") });
             else
                 inlines.Add(new Run(piece));
         }
@@ -230,7 +247,7 @@ public static class MessageRenderer
             inject.ToolTip = dialog.SavedPath;
             await Task.Delay(4000);
             inject.Content = @"Inject to X:\";
-            inject.Foreground = Brush("#F2F2F2");
+            inject.Foreground = Brush("#F4F4F5");
         };
 
         var header = new DockPanel { Margin = new Thickness(10, 5, 6, 5) };
@@ -253,49 +270,88 @@ public static class MessageRenderer
         header.Children.Add(new TextBlock
         {
             Text = CodeLanguage.Label(language),
-            Foreground = Brush("#9A9A9A"),
+            Foreground = Brush("#A1A1AA"),
             FontSize = 11,
             VerticalAlignment = VerticalAlignment.Center,
         });
 
-        var body = new TextBox
+        var codeLine = new Paragraph { Margin = new Thickness(0), LineHeight = 19 };
+        var body = Selectable(new RichTextBox
         {
-            Text = code,
             IsReadOnly = true,
             FontFamily = Mono,
-            FontSize = 13,
-            Foreground = Brush("#E6E6E6"),
-            Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0),
-            Padding = new Thickness(10, 2, 10, 10),
-            TextWrapping = TextWrapping.NoWrap,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
-        };
+        });
+        body.Padding = new Thickness(10, 2, 10, 10);
+        body.Document = new FlowDocument(codeLine) { PagePadding = new Thickness(0), FontFamily = Mono };
+        body.ContextMenu = SelectionMenu(body, code);
+        DataObject.AddCopyingHandler(body, (_, args) =>
+        {
+            args.CancelCommand();
+            string selected = body.Selection.Text;
+            if (selected.Length == 0) return;
+            try { Clipboard.SetText(selected); }
+            catch (System.Runtime.InteropServices.ExternalException) { }
+        });
+        void PaintCode(string value)
+        {
+            codeLine.Inlines.Clear();
+            // Barvy jen na obrazovce, do schránky jde samotný kód.
+            foreach (var (part, kind) in SyntaxHighlighter.Tokenize(value, language))
+            {
+                string color = kind switch
+                {
+                    TokenKind.Keyword => "#8DB8FF",
+                    TokenKind.String => "#F5AA8B",
+                    TokenKind.Comment => "#9EB39C",
+                    TokenKind.Number => "#CFD99C",
+                    _ => "#E6E6E6"
+                };
+                codeLine.Inlines.Add(new Run(part) { Foreground = Brush(color) });
+            }
+        }
+        PaintCode(code);
 
         var panel = new DockPanel();
-        // A TextBox swallows the mouse wheel; pass it on so the chat keeps scrolling.
-        body.PreviewMouseWheel += (_, e) =>
-        {
-            if (Keyboard.Modifiers == ModifierKeys.Shift) return;
-            e.Handled = true;
-            panel.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = UIElement.MouseWheelEvent });
-        };
-        var bar = new Border { Child = header, Background = Brush("#101010"), CornerRadius = new CornerRadius(6, 6, 0, 0) };
+        var bar = new Border { Child = header, Background = Brush("#111113"), CornerRadius = new CornerRadius(6, 6, 0, 0) };
         DockPanel.SetDock(bar, Dock.Top);
         panel.Children.Add(bar);
+        int lines = code.Count(character => character == '\n') + 1;
+        if (lines > 15)
+        {
+            body.MaxHeight = 132;
+            body.VerticalScrollBarVisibility = ScrollBarVisibility.Hidden;
+            var fold = new Button
+            {
+                Content = $"Expand Code ({lines} lines)",
+                Style = (Style)Application.Current.FindResource("SmallButton"),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Margin = new Thickness(10, 3, 0, 5)
+            };
+            bool expanded = false;
+            fold.Click += (_, _) =>
+            {
+                expanded = !expanded;
+                fold.Content = expanded ? "Collapse Code" : $"Expand Code ({lines} lines)";
+                body.MaxHeight = expanded ? double.PositiveInfinity : 132;
+                body.VerticalScrollBarVisibility = expanded ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Hidden;
+                if (expanded) body.BeginAnimation(UIElement.OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(.45, 1, TimeSpan.FromMilliseconds(170)));
+            };
+            DockPanel.SetDock(fold, Dock.Bottom);
+            panel.Children.Add(fold);
+        }
         panel.Children.Add(body);
         var box = new Border
         {
             Child = panel,
-            Background = Brush("#1A1A1A"),
+            Background = Brush("#18181B"),
             CornerRadius = new CornerRadius(6),
-            BorderBrush = Brush("#3A3A3A"),
+            BorderBrush = Brush("#3F3F46"),
             BorderThickness = new Thickness(1),
             Margin = new Thickness(0, 6, 0, 6),
         };
         // Copy Code and Inject always use the complete code, even while it is still being typed out.
-        writer?.Add(box, code, shown => body.Text = shown);
+        writer?.Add(box, code, PaintCode);
         return box;
     }
 
@@ -306,7 +362,7 @@ public static class MessageRenderer
         Padding = new Thickness(8, 4, 8, 4),
         Margin = new Thickness(0, 0, 0, 6),
         HorizontalAlignment = HorizontalAlignment.Left,
-        Child = new TextBlock { Text = $"📄 {file.Name}", Foreground = Brush("#F2F2F2"), FontSize = 12 },
+        Child = new TextBlock { Text = $"📄 {file.Name}", Foreground = Brush("#F4F4F5"), FontSize = 12 },
     };
 
     // ---- images ----------------------------------------------------------------------------------
@@ -315,7 +371,7 @@ public static class MessageRenderer
     {
         string path = Relay.ImagePath(fileName);
         if (!File.Exists(path))
-            return new TextBlock { Text = $"[image {fileName} is no longer in Data\\in]", Foreground = Brush("#9A9A9A"), FontStyle = FontStyles.Italic };
+            return new TextBlock { Text = $"[image {fileName} is no longer in Data\\in]", Foreground = Brush("#A1A1AA"), FontStyle = FontStyles.Italic };
 
         try
         {
@@ -329,7 +385,7 @@ public static class MessageRenderer
         }
         catch (Exception)
         {
-            return new TextBlock { Text = $"[image {fileName} can't be opened]", Foreground = Brush("#9A9A9A"), FontStyle = FontStyles.Italic };
+            return new TextBlock { Text = $"[image {fileName} can't be opened]", Foreground = Brush("#A1A1AA"), FontStyle = FontStyles.Italic };
         }
     }
 

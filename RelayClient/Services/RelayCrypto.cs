@@ -48,6 +48,17 @@ public static class RelayCrypto
             using var doc = JsonDocument.Parse(File.ReadAllText(file));
             if (doc.RootElement.TryGetProperty("RelayKey", out var value) && value.GetString() is { Length: > 0 } key) return key;
         }
+        string settingsFile = Path.Combine(AppContext.BaseDirectory, "settings.json");
+        if (File.Exists(settingsFile))
+        {
+            using var settings = JsonDocument.Parse(File.ReadAllText(settingsFile));
+            if (settings.RootElement.TryGetProperty("RelayKeyFile", out var location) &&
+                location.GetString() is { Length: > 0 } keyFile && File.Exists(keyFile))
+            {
+                using var credentials = JsonDocument.Parse(File.ReadAllText(keyFile));
+                if (credentials.RootElement.TryGetProperty("RelayKey", out var stored)) return stored.GetString();
+            }
+        }
         return null;
     }
 

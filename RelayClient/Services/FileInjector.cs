@@ -7,7 +7,7 @@ namespace RelayClient.Services;
 // Writes a code block from a chat answer to a file the user picked ("Inject to X:\").
 public static class FileInjector
 {
-    public static readonly string[] Presets = { @"X:\", @"X:\Roblox\", @"X:\Projects\" };
+    public static readonly string[] Presets = { AppPaths.Root, @"X:\Roblox\", @"X:\Projects\" };
 
     // Code fence language -> file extension. Without a language the content is guessed.
     public static string DetectExtension(string language, string code)

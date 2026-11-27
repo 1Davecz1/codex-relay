@@ -8,8 +8,8 @@ RelayClient owns the window, saved conversations, clipboard drafts, image
 attachments, and the searchable 500-exchange offline cache. HomeServer owns
 queue processing, its heartbeat, engine execution, and diagnostics.
 
-The primary installation is C:\ClaudeCode\Codex. Both programs can run from
-X:\Codex. Both must resolve the same Data folder. CODEX_RELAY_DATA can set
+The primary installation is X:\RelayClient. Both programs can run from
+X:\RelayClient. Both must resolve the same Data folder. DATA_DIR can set
 an explicit absolute queue path. The client also accepts DataDir in settings.json
 beside its executable. HomeServer reads dataDir from config.json.
 
@@ -59,7 +59,7 @@ From PowerShell at the project root:
     .\HomeServer\start.bat
 
 The client requires the x64 .NET 8 Desktop Runtime. Start only one watcher per
-queue. For tests, set CODEX_RELAY_DATA to an isolated directory before starting
+queue. For tests, set DATA_DIR to an isolated directory before starting
 both processes. Exercise a successful request and an engine error. For desktop
 changes, check title edits, minimize and close to tray, restore, explicit Exit,
 and opt-in clipboard capture while another application has focus.

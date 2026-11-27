@@ -9,41 +9,28 @@ namespace RelayClient;
 
 public partial class MainWindow
 {
-    private GlobalHotkey? focusKey;
     private HwndSource? desktopSource;
     private Forms.NotifyIcon? tray;
     private readonly Queue<string> clips = new();
     private bool listening;
     private bool exitRequested;
-    private readonly string preferencesFile = System.IO.Path.Combine(AppPaths.Root, "RelayClient", "cache", "desktop.json");
-    private record DesktopOptions(string Title, bool MinimizeToTray);
+    private readonly AppSettings settings = AppSettings.Load();
 
-    private void LoadDesktopOptions()
+    private void PersistSettings()
     {
-        var options = new DesktopOptions("Relay Client", false);
-        try {
-            if (System.IO.File.Exists(preferencesFile))
-                options = System.Text.Json.JsonSerializer.Deserialize<DesktopOptions>(System.IO.File.ReadAllText(preferencesFile)) ?? options;
-        } catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { }
-        TitlePicker.ItemsSource = new[] { "Relay Client", "Document1 - Notepad++", "Visual Studio 2026", "System Settings" };
-        TrayOption.IsChecked = options.MinimizeToTray;
-        TitlePicker.Text = Title = string.IsNullOrWhiteSpace(options.Title) ? "Relay Client" : options.Title;
-        TitlePicker.AddHandler(System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, _) =>
-            Title = string.IsNullOrWhiteSpace(TitlePicker.Text) ? "Relay Client" : TitlePicker.Text));
-        TitlePicker.LostKeyboardFocus += (_, _) => SaveDesktopOptions();
+        try { settings.Save(); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidOperationException)
+        { HintText.Text = "Could not save appsettings.json."; }
     }
 
-    private void SaveDesktopOptions()
+    private void ApplySettings()
     {
-        try {
-            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(preferencesFile)!);
-            string temp = preferencesFile + "." + Environment.ProcessId + ".tmp";
-            System.IO.File.WriteAllText(temp, System.Text.Json.JsonSerializer.Serialize(new DesktopOptions(Title, TrayOption.IsChecked)));
-            System.IO.File.Move(temp, preferencesFile, true);
-        } catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { HintText.Text = "Could not save desktop settings."; }
+        Title = string.IsNullOrWhiteSpace(settings.CustomTitle) ? settings.TitlePreset ?? "Relay Client" : settings.CustomTitle;
+        SetDisplayPrivacy(settings.ScreenBlackout);
+        SetClipboardMonitoring(settings.CaptureClipboard);
+        Opacity = 1 - Math.Clamp(settings.Transparency, 10, 90) / 100.0;
+        SetPassThrough(settings.ClickThrough);
     }
-
-    private void TraySettingChanged(object sender, RoutedEventArgs e) => SaveDesktopOptions();
 
     private void HideInTray()
     {
@@ -53,25 +40,25 @@ public partial class MainWindow
 
     private void InitializeDesktop()
     {
-        LoadDesktopOptions();
-        desktopSource = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+        IntPtr handle = new WindowInteropHelper(this).Handle;
+        if (handle == IntPtr.Zero) return;
+        desktopSource = HwndSource.FromHwnd(handle);
+        if (desktopSource == null) return;
         desktopSource.AddHook(DesktopMessage);
-        focusKey = new GlobalHotkey(this, 0x0002 | 0x0004, 0x48, ToggleFocus);
-        if (!focusKey.Registered) HintText.Text = "Ctrl+Shift+H is in use. Open the editor from Workspace.";
+        LoadHotkeys();
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add("Restore Relay Client", null, (_, _) => Dispatcher.Invoke(RestoreDesktop));
-        menu.Items.Add("Stop clipboard monitor", null, (_, _) => Dispatcher.Invoke(() => AutoClipboard.IsChecked = false));
+        menu.Items.Add("Stop clipboard monitor", null, (_, _) => Dispatcher.Invoke(() => { settings.CaptureClipboard = false; SetClipboardMonitoring(false); PersistSettings(); }));
         menu.Items.Add("Exit", null, (_, _) => Dispatcher.Invoke(() => { exitRequested = true; Close(); }));
         tray = new Forms.NotifyIcon { Text = "Relay Client", Icon = System.Drawing.SystemIcons.Application, ContextMenuStrip = menu, Visible = true };
         tray.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) Dispatcher.Invoke(RestoreDesktop); };
         tray.MouseDoubleClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) Dispatcher.Invoke(RestoreDesktop); };
         Closing += (_, e) => {
-            SaveDesktopOptions();
-            if (!exitRequested && TrayOption.IsChecked) { e.Cancel = true; HideInTray(); }
+            if (!exitRequested && settings.MinimizeToTray) { e.Cancel = true; HideInTray(); }
         };
         StateChanged += (_, _) => {
             if (WindowState == WindowState.Minimized) {
-                if (TrayOption.IsChecked) HideInTray();
+                if (settings.MinimizeToTray) HideInTray();
             }
         };
     }
@@ -79,15 +66,16 @@ public partial class MainWindow
     private void DisposeDesktop()
     {
         if (desktopSource != null) {
-            if (listening) RemoveClipboardFormatListener(desktopSource.Handle);
+            if (listening && desktopSource.Handle != IntPtr.Zero) RemoveClipboardFormatListener(desktopSource.Handle);
             desktopSource.RemoveHook(DesktopMessage);
         }
-        focusKey?.Dispose();
+        DisposeHotkeys();
         if (tray != null) { tray.Visible = false; tray.ContextMenuStrip?.Dispose(); tray.Dispose(); }
     }
 
     private void RestoreDesktop()
     {
+        if (settings.ClickThrough) { settings.ClickThrough = false; PersistSettings(); }
         SetPassThrough(false);
         ShowInTaskbar = true;
         WindowState = WindowState.Normal;
@@ -96,13 +84,15 @@ public partial class MainWindow
 
     private void ToggleFocus()
     {
-        bool entering = Editor.Visibility != Visibility.Visible;
+        bool entering = ChatWorkspace.IsVisible;
+        if (!IsVisible && !Editor.IsVisible && !CodeCover.IsVisible) { RestoreDesktop(); return; }
+        if (entering && settings.BossTarget == 2) { HideInTray(); return; }
         RestoreDesktop();
-        AutoClipboard.IsChecked = false;
-        Editor.Visibility = entering ? Visibility.Visible : Visibility.Collapsed;
+        Editor.Visibility = entering && settings.BossTarget == 0 ? Visibility.Visible : Visibility.Collapsed;
+        CodeCover.Visibility = entering && settings.BossTarget == 1 ? Visibility.Visible : Visibility.Collapsed;
         ChatWorkspace.Visibility = entering ? Visibility.Collapsed : Visibility.Visible;
-        AutoClipboard.IsEnabled = !entering;
-        if (entering) Scratch.Focus(); else InputBox.Focus();
+        if (Editor.IsVisible) Scratch.Focus();
+        else if (ChatWorkspace.IsVisible) InputBox.Focus();
     }
 
     private void FocusClick(object sender, RoutedEventArgs e) => ToggleFocus();
@@ -113,28 +103,28 @@ public partial class MainWindow
         button.ContextMenu.IsOpen = true;
     }
     private void TrayClick(object sender, RoutedEventArgs e) => HideInTray();
-    private void OpacityChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => Opacity = 1 - e.NewValue / 100;
-    private void PassClick(object sender, RoutedEventArgs e) => SetPassThrough(PassOption.IsChecked);
     private void SetPassThrough(bool enabled)
     {
-        if (desktopSource == null) return;
+        if (desktopSource == null || desktopSource.Handle == IntPtr.Zero) return;
         const int extendedStyle = -20, transparent = 0x20, layered = 0x80000;
         var hwnd = desktopSource.Handle;
         var style = GetWindowLong(hwnd, extendedStyle);
         SetWindowLong(hwnd, extendedStyle, enabled ? style | transparent | layered : style & ~transparent);
-        PassOption.IsChecked = enabled;
         Topmost = enabled;
-        if (enabled) { AutoClipboard.IsChecked = false; HintText.Text = "Click-through on. Click the Relay tray icon to restore."; }
+        if (enabled) HintText.Text = "Click-through on. Click the Relay tray icon to restore.";
     }
 
-    private void ClipChanged(object sender, RoutedEventArgs e)
+    private void SetClipboardMonitoring(bool enabled)
     {
-        if (desktopSource == null) return;
-        if (AutoClipboard.IsChecked == true) {
+        if (desktopSource == null || desktopSource.Handle == IntPtr.Zero || listening == enabled) return;
+        if (enabled)
+        {
             listening = AddClipboardFormatListener(desktopSource.Handle);
-            if (!listening) AutoClipboard.IsChecked = false;
-        } else {
-            if (listening) RemoveClipboardFormatListener(desktopSource.Handle);
+            if (!listening) HintText.Text = "Windows could not start clipboard monitoring.";
+        }
+        else
+        {
+            RemoveClipboardFormatListener(desktopSource.Handle);
             listening = false;
             clips.Clear();
         }
@@ -167,4 +157,3 @@ public partial class MainWindow
     [DllImport("user32", EntryPoint="GetWindowLongW")] private static extern int GetWindowLong(IntPtr hwnd, int index);
     [DllImport("user32", EntryPoint="SetWindowLongW")] private static extern int SetWindowLong(IntPtr hwnd, int index, int value);
 }
-

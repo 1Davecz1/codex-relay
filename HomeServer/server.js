@@ -27,7 +27,9 @@ try {
 
 // An absolute DATA_DIR can be set per launch or in HomeServer/.env.
 const configuredData = process.env.DATA_DIR || process.env.CODEX_RELAY_DATA ||
-  readSetting("DATA_DIR") || config.dataDir || "../Data";
+  readSetting("DATA_DIR") ||
+  (path.resolve(__dirname, "..").toLowerCase() === "x:\\relayclient" && config.dataDir === "../Data"
+    ? "X:\\Data" : config.dataDir || "../Data");
 const DATA = path.resolve(__dirname, configuredData);
 const IN = path.join(DATA, "in");
 const OUT = path.join(DATA, "out");
@@ -87,7 +89,6 @@ function remember(id) {
 }
 
 const sessions = new Sessions(HISTORY, secure);
-sessions.prune();
 
 // Model tags the client can pick -> engine and the name that engine's CLI or API expects. Editable in config.json.
 const MODELS = {
@@ -140,7 +141,7 @@ function respond(job, result, startedAt) {
     requestId: job.id,
     sessionId: job.sessionId || "",
     reply: result.text,
-    modelUsed: result.model === "basic" ? "basic" : job.tag || job.model,
+    modelUsed: result.modelUsed || job.tag || job.model,
     error: result.ok ? null : result.error,
     engine_status: result.status,
     // exact counts as reported by the CLI or API (input includes cached tokens)
@@ -148,7 +149,7 @@ function respond(job, result, startedAt) {
       ...result.usage,
       inputTokens: result.usage.input_tokens || 0,
       outputTokens: result.usage.output_tokens || 0,
-      totalTokens: (result.usage.input_tokens || 0) + (result.usage.output_tokens || 0),
+      totalTokens: result.usage.total_tokens ?? ((result.usage.input_tokens || 0) + (result.usage.output_tokens || 0)),
     },
     duration_ms: Date.now() - startedAt,
     finished_at: Date.now(),
@@ -195,12 +196,22 @@ function openStream(id) {
 // Pictures arrive encrypted as <name>.enc; they are decrypted on this PC only, for the CLI to read.
 function pictures(job) {
   const names = imageNames(job, 4).filter((n) => IMAGE_PATTERN.test(n));
-  if (!secure.enabled) return { dir: IN, files: names.map((n) => path.join(IN, n)).filter((p) => fs.existsSync(p)), clean() {} };
+  if (!secure.enabled && !job.imageData) {
+    return { dir: IN, files: names.map((n) => path.join(IN, n)).filter((p) => fs.existsSync(p)), clean() {} };
+  }
   const dir = path.join(WORK, "tmp", job.id);
   const files = [];
   for (const name of names) {
     try {
-      const data = secure.openBytes(withRetry(() => fs.readFileSync(path.join(IN, name + ".enc"))), `img:${name}`);
+      const inline = job.imageData && job.imageData[name];
+      let data;
+      if (typeof inline === "string" && inline.length <= 5592408 && /^[A-Za-z0-9+/]+={0,2}$/.test(inline)) {
+        const bytes = Buffer.from(inline, "base64");
+        if (bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"))) data = bytes;
+      }
+      if (!data) data = secure.enabled
+        ? secure.openBytes(withRetry(() => fs.readFileSync(path.join(IN, name + ".enc"))), `img:${name}`)
+        : withRetry(() => fs.readFileSync(path.join(IN, name)));
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, name), data);
       files.push(path.join(dir, name));
@@ -221,7 +232,7 @@ function resumable(job, engineName) {
   const known = sessions.load(job.sessionId).cli[engineName];
   const prior = priorTurns(job);
   // a resumed session carries the whole chat; past the window, start a fresh one with only the recent messages
-  if (!known || !known.id || prior.length === 0 || prior.length > config.maxHistoryMessages) return null;
+  if (!known || !known.id || prior.length === 0 || prior.length > Math.min(6, config.maxHistoryMessages ?? 6)) return null;
   return known.count === prior.length && known.tail === fingerprint(prior[prior.length - 1].content) ? known.id : null;
 }
 
@@ -232,8 +243,9 @@ function rememberTurn(job, engineName, result) {
     const history = sessions.load(job.sessionId);
     const prior = priorTurns(job);
     const latest = job.messages[job.messages.length - 1];
-    history.turns = [...prior, latest, { role: "assistant", content: result.text, model: engineName }]
-      .map((m) => ({ role: m.role, content: m.content, model: m.model || undefined }));
+    history.turns = [...prior, latest, { role: "assistant", content: result.text, model: result.model || engineName, usage: result.usage }]
+      .map((m) => ({ role: m.role, content: m.content, model: m.model || undefined,
+        images: m.images, file_attachments: m.file_attachments, usage: m.usage }));
     if (result.sessionId) history.cli[engineName] = { id: result.sessionId, count: prior.length + 2, tail: fingerprint(result.text) };
     sessions.save(history);
   } catch (err) { log(`Could not save the history of ${job.sessionId}:`, err.message); }
@@ -406,6 +418,7 @@ function pickUp(file) {
     app_context: typeof request.app_context === "string" ? request.app_context.slice(0, 8000) : "",
     messages: Array.isArray(request.messages) ? request.messages : [],
     images: Array.isArray(request.images) ? request.images : [],
+    imageData: request.image_data && Object.keys(request.image_data).length > 0 ? request.image_data : null,
     processingFile,
   };
   if (!model) {
@@ -417,6 +430,8 @@ function pickUp(file) {
     respond(job, { ok: false, text: "", usage: null, status: "Error", error: `Model "${tag.slice(0, 60)}" is not set up for ${model}. Add it under "models" in HomeServer\\config.json.` }, Date.now());
     return;
   }
+  if (job.sessionId && job.messages.length === 1 && job.messages[0]?.role === "user")
+    job.messages = [...sessions.load(job.sessionId).turns, ...job.messages];
   queues[model].push(job);
   work(model);
 }

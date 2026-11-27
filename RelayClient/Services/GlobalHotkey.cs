@@ -12,22 +12,23 @@ public sealed class GlobalHotkey : IDisposable
 
     private readonly HwndSource _source;
     private readonly Action _pressed;
-    private readonly int HotkeyId;
+    private static int nextId;
+    private readonly int hotkeyId;
 
     public bool Registered { get; }
 
     public GlobalHotkey(Window window, uint modifiers, uint virtualKey, Action pressed)
     {
-        HotkeyId = (int)virtualKey;
+        hotkeyId = Interlocked.Increment(ref nextId);
         _pressed = pressed;
         _source = HwndSource.FromHwnd(new WindowInteropHelper(window).EnsureHandle())!;
         _source.AddHook(Hook);
-        Registered = RegisterHotKey(_source.Handle, HotkeyId, modifiers | NoRepeat, virtualKey);
+        Registered = RegisterHotKey(_source.Handle, hotkeyId, modifiers | NoRepeat, virtualKey);
     }
 
     private IntPtr Hook(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        if (message == WmHotkey && wParam.ToInt32() == HotkeyId)
+        if (message == WmHotkey && wParam.ToInt32() == hotkeyId)
         {
             handled = true;
             _pressed();
@@ -37,7 +38,7 @@ public sealed class GlobalHotkey : IDisposable
 
     public void Dispose()
     {
-        if (Registered) UnregisterHotKey(_source.Handle, HotkeyId);
+        if (Registered) UnregisterHotKey(_source.Handle, hotkeyId);
         _source.RemoveHook(Hook);
     }
 

@@ -6,9 +6,6 @@ const path = require("path");
 const crypto = require("crypto");
 const { writeTextAtomic, withRetry } = require("./files");
 
-const MAX_TURNS = 200;
-const KEEP_DAYS = 30;
-
 // Short fingerprint of a message, to notice when the client's chat no longer matches the stored one.
 function fingerprint(text) {
   // the client trims messages and collapses blank lines before sending them back, so compare in that form
@@ -38,20 +35,10 @@ class Sessions {
 
   save(history) {
     history.updated = Date.now();
-    history.turns = history.turns.slice(-MAX_TURNS);
     const text = JSON.stringify(history, null, 2);
     writeTextAtomic(this.file(history.session_id), this.secure.enabled ? this.secure.seal(text, `his:${history.session_id}`) : text);
   }
 
-  // Removes memories nobody has used for a while.
-  prune() {
-    try {
-      for (const f of fs.readdirSync(this.dir)) {
-        const file = path.join(this.dir, f);
-        if (Date.now() - fs.statSync(file).mtimeMs > KEEP_DAYS * 24 * 3600 * 1000) fs.rmSync(file, { force: true });
-      }
-    } catch { /* folder unreachable: try again at the next start */ }
-  }
 }
 
 module.exports = { Sessions, fingerprint };

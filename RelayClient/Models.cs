@@ -12,6 +12,7 @@ public class ChatMessage
     [JsonPropertyName("images")] public List<string> Images { get; set; } = new(); // file names in Data\in
     [JsonPropertyName("file_attachments")] public List<FileAttachment> Files { get; set; } = new();
     [JsonPropertyName("is_error")] public bool IsError { get; set; }             // shown, but not sent back as context
+    [JsonPropertyName("usage")] public RelayUsage? Usage { get; set; }           // exact token counts of an answer
     [JsonPropertyName("time")] public DateTime Time { get; set; } = DateTime.Now;
 }
 
@@ -20,6 +21,8 @@ public class FileAttachment
 {
     [JsonPropertyName("name")] public string Name { get; set; } = "";
     [JsonPropertyName("content")] public string Content { get; set; } = "";
+    [JsonPropertyName("size_bytes")] public long SizeBytes { get; set; }
+    [JsonPropertyName("metadata_only")] public bool MetadataOnly { get; set; }
 }
 
 public class ChatSession
@@ -30,10 +33,13 @@ public class ChatSession
     [JsonPropertyName("created_at")] public DateTime CreatedAt { get; set; } = DateTime.Now;
     [JsonPropertyName("updated_at")] public DateTime UpdatedAt { get; set; } = DateTime.Now; // last message
     [JsonPropertyName("model")] public string Model { get; set; } = "claude";
+    [JsonPropertyName("model_id")] public string? ModelId { get; set; }          // exact model, e.g. "sonnet-5.5"
+    [JsonPropertyName("effort")] public string? Effort { get; set; }             // "low", "medium" or "high"
+    [JsonPropertyName("max_tokens")] public int MaxTokens { get; set; } = 300;   // 300 concise, 2000 detailed
     [JsonPropertyName("messages")] public List<ChatMessage> Messages { get; set; } = new();
 
     // Used by the sidebar.
-    [JsonIgnore] public string Subtitle => $"{(Model == "codex" ? "Codex" : "Claude")} · {UpdatedAt:dd.MM HH:mm}";
+    [JsonIgnore] public string Subtitle => $"{EngineNames.Label(Model)} · {UpdatedAt:dd.MM HH:mm}";
     [JsonIgnore] public string PinMark => IsPinned ? "📌 " : "";
     [JsonIgnore] public string PinMenuText => IsPinned ? "Unpin" : "Pin to Top";
 }
@@ -51,16 +57,40 @@ public class RelayMessage
 
 public class RelayRequest
 {
+    [JsonPropertyName("image_data")] public Dictionary<string, string> ImageData { get; } = new();
+    [JsonPropertyName("allow_fallback")] public bool AllowFallback { get; set; }
+    [JsonPropertyName("app_context")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AppContext { get; set; }
     [JsonPropertyName("id")] public string Id { get; set; } = "";
-    [JsonPropertyName("model")] public string Model { get; set; } = "claude";
+    [JsonPropertyName("requestId")] public string RequestId => Id;
+    [JsonPropertyName("provider")] public string Provider { get; set; } = "claude"; // engine: "claude" or "codex"
+    [JsonPropertyName("model")] public string Model { get; set; } = "";             // model tag, e.g. "sonnet-5.5"
+    [JsonPropertyName("effort")] public string Effort { get; set; } = "medium";
+    [JsonPropertyName("maxTokens")] public int MaxTokens { get; set; } = 300;
+    [JsonPropertyName("prompt")] public string Prompt => Messages.LastOrDefault()?.Content ?? "";
+    [JsonPropertyName("timestamp")] public string Timestamp => DateTimeOffset.FromUnixTimeMilliseconds(Created).ToString("o");
     [JsonPropertyName("conversation_id")] public string ConversationId { get; set; } = "";
+    // Same id for the whole chat: HomeServer keeps the conversation under Data\history\<sessionId>.json.
+    [JsonPropertyName("sessionId")] public string SessionId { get; set; } = "";
     [JsonPropertyName("messages")] public List<RelayMessage> Messages { get; set; } = new();
     [JsonPropertyName("images")] public List<string> Images { get; set; } = new();
     [JsonPropertyName("created")] public long Created { get; set; } // unix ms, so old requests can't be replayed
 }
 
+internal static class EngineNames
+{
+    public static string Label(string? model) => model switch
+    {
+        "codex" => "ChatGPT Codex",
+        "basic" => "ChatGPT (Basic)",
+        _ => "Claude Code"
+    };
+}
+
 public class RelayUsage
 {
+    [JsonPropertyName("totalTokens")] public long? TotalTokens { get; set; }
     [JsonPropertyName("input_tokens")] public long InputTokens { get; set; }
     [JsonPropertyName("output_tokens")] public long OutputTokens { get; set; }
     [JsonPropertyName("cost_usd")] public double CostUsd { get; set; }

@@ -14,10 +14,18 @@ function speaker(message) {
 function body(message) {
   const files = Array.isArray(message.file_attachments) ? message.file_attachments : [];
   const blocks = files
-    .filter((f) => f && typeof f.name === "string" && typeof f.content === "string")
+    .filter((f) => f && typeof f.name === "string")
     .map((f) => {
-      const fence = f.content.includes("```") ? "~~~~" : "```";
-      return `Attached file "${f.name.replace(/["\r\n]/g, "_")}":\n${fence}\n${f.content}\n${fence}`;
+      const name = f.name.replace(/["\r\n]/g, "_");
+      if (f.metadata_only) {
+        const size = Number.isSafeInteger(f.size_bytes) && f.size_bytes >= 0 ? f.size_bytes + " bytes" : "size unknown";
+        return `[Attachment reference: "${name}", ${size}. Contents were not uploaded.]`;
+      }
+      const text = typeof f.content === "string" ? f.content : "";
+      let fenceSize = 3;
+      for (const hit of text.matchAll(/`+/g)) fenceSize = Math.max(fenceSize, hit[0].length + 1);
+      const fence = "`".repeat(fenceSize);
+      return `Attached file "${name}":\n${fence}\n${text}\n${fence}`;
     });
   return [message.content, ...blocks].join("\n\n");
 }
@@ -31,7 +39,8 @@ function buildPrompt(messages, imagePaths, config, appContext = "") {
   }
 
   const latest = turns[turns.length - 1];
-  let history = turns.slice(0, -1).slice(-config.maxHistoryMessages);
+  const historyLimit = Math.max(0, Math.min(6, config.maxHistoryMessages ?? 6));
+  let history = historyLimit ? turns.slice(0, -1).slice(-historyLimit) : [];
 
   // Drop the oldest turns until the transcript fits the character budget.
   const size = () => history.reduce((n, m) => n + body(m).length, 0);
@@ -53,7 +62,8 @@ function buildPrompt(messages, imagePaths, config, appContext = "") {
 
 // The newest `limit` picture names used anywhere in the conversation (newest message last).
 function imageNames(job, limit) {
-  const all = [...(job.messages || []).flatMap((m) => (m && Array.isArray(m.images) ? m.images : [])), ...(job.images || [])];
+  const recent = (job.messages || []).slice(-7);
+  const all = [...recent.flatMap((m) => (m && Array.isArray(m.images) ? m.images : [])), ...(job.images || [])];
   return [...new Set(all.filter((n) => typeof n === "string"))].slice(-limit);
 }
 
