@@ -5,22 +5,12 @@
 // Binary files: "RLY1" + nonce(12) + tag(16) + ciphertext
 // Every message is bound to a context such as "req:<id>", so a file can't be renamed or replayed as another.
 const crypto = require("crypto");
-const fs = require("fs");
-const path = require("path");
+const { privateSetting } = require("./env");
+
 
 const MAGIC = "RLY1";
 
-function readKeySetting() {
-  if (process.env.RELAY_KEY !== undefined) return process.env.RELAY_KEY.trim();
-  try {
-    const text = fs.readFileSync(path.join(__dirname, "..", ".env"), "utf8").replace(/^﻿/, "");
-    const line = text.split(/\r?\n/).find((l) => l.trim().startsWith("RELAY_KEY="));
-    return line ? line.slice(line.indexOf("=") + 1).trim() : "";
-  } catch (err) {
-    if (err.code === "ENOENT") return "";
-    throw err;
-  }
-}
+function readKeySetting() { return privateSetting("RELAY_KEY").trim(); }
 
 // null = no key configured (files are then plain JSON). A malformed key stops the server.
 function createCrypto(setting = readKeySetting()) {

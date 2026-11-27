@@ -74,13 +74,14 @@ function run(exe, args, input, cwd, timeoutMs, onLine) {
 function statusFromError(text) {
   const t = (text || "").toLowerCase();
   if (t.includes("not logged in") || t.includes("/login") || t.includes("please log in")) return "Not logged in";
-  if (t.includes("usage limit") || t.includes("rate limit") || t.includes("quota")) return "Limit reached";
+  if (/\b(?:insufficient_quota|rate_limit_exceeded|quota|rate[\s-]+limit|usage[\s-]+limit|token[\s-]+limit)\b/.test(t)) return "Limit reached";
   if (t.includes("timed out")) return "Timed out";
   return "Error";
 }
 
-function failure(error) {
-  return { ok: false, text: "", usage: null, status: statusFromError(error), error };
+function failure(error, stderr = "") {
+  const status = statusFromError(error + "\n" + stderr);
+  return { ok: false, text: "", usage: null, status, error };
 }
 
 // ---- Claude Code -------------------------------------------------------------------------------
@@ -89,7 +90,13 @@ function failure(error) {
 async function runClaude(exe, prompt, images, ctx) {
   // stream-json prints one event per line while the answer is being written, then a "result" line.
   const args = ["-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages"];
+  // A chat relay needs no MCP servers, skills or coding tools, and loading them costs tens of thousands of input tokens
+  // per message. Only the Read tool is added, and only to look at attached pictures.
+  args.push("--strict-mcp-config", "--disable-slash-commands", "--tools", images.length > 0 ? "Read" : "");
   if (images.length > 0) args.push("--add-dir", ctx.inDir, "--allowedTools", "Read");
+  if (ctx.model) args.push("--model", ctx.model); // alias (haiku, sonnet) or full model name
+  if (ctx.effort) args.push("--effort", ctx.effort);
+  if (ctx.resumeId) args.push("--resume", ctx.resumeId); // continue a session that already holds the earlier turns
   const r = await run(exe, args, prompt, ctx.workDir, ctx.timeoutMs, ctx.onText && claudeStream(ctx.onText));
   if (r.timedOut) return failure("Claude Code timed out.");
   return parseClaude(r);
@@ -142,7 +149,7 @@ function parseClaude(r) {
       if (value && typeof value === "object" && ("result" in value || "is_error" in value)) { json = value; break; }
     } catch { /* try the next candidate */ }
   }
-  if (!json) return failure((r.stderr || r.stdout || `claude exited with code ${r.code}`).trim().slice(0, 800));
+  if (!json) return failure((r.stderr || r.stdout || `claude exited with code ${r.code}`).trim().slice(0, 800), r.stderr);
 
   const u = json.usage || {};
   const usage = {
@@ -150,8 +157,8 @@ function parseClaude(r) {
     output_tokens: u.output_tokens || 0,
     cost_usd: json.total_cost_usd || 0,
   };
-  if (r.code !== 0 || json.is_error || !json.result) return { ...failure(String(json.result || "Claude Code returned an error.")), usage };
-  return { ok: true, text: String(json.result), usage, status: "OK", error: null };
+  if (r.code !== 0 || json.is_error || !json.result) return { ...failure(String(json.result || "Claude Code returned an error."), r.stderr), usage };
+  return { ok: true, text: String(json.result), usage, status: "OK", error: null, sessionId: typeof json.session_id === "string" ? json.session_id : null };
 }
 
 // ---- ChatGPT Codex -----------------------------------------------------------------------------
@@ -159,6 +166,8 @@ function parseClaude(r) {
 
 async function runCodex(exe, prompt, images, ctx) {
   const args = ["exec", "--json", "--skip-git-repo-check", "--sandbox", "read-only", "--color", "never", "-C", ctx.workDir];
+  if (ctx.model) args.push("-m", ctx.model);
+  if (ctx.effort) args.push("-c", `model_reasoning_effort="${ctx.effort}"`);
   for (const img of images) args.push("-i", img);
   args.push("-"); // read the prompt from stdin
   const r = await run(exe, args, prompt, ctx.workDir, ctx.timeoutMs, ctx.onText && codexStream(ctx.onText));
@@ -190,7 +199,7 @@ function parseCodex(r) {
   }
   const why = failed || notice || r.stderr.split(/\r?\n/).filter((l) => l.trim() && !l.includes("Reading additional input")).slice(-3).join("\n")
     || `codex exited with code ${r.code}`;
-  return { ...failure(why.slice(0, 800)), usage };
+  return { ...failure(why.slice(0, 800), r.stderr), usage };
 }
 
 module.exports = { findExecutable, runClaude, runCodex, parseClaude, parseCodex, claudeStream, codexStream, statusFromError };

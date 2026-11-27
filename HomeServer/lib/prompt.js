@@ -2,7 +2,7 @@
 // Both CLIs run one-shot (claude -p / codex exec), so earlier turns are replayed as a transcript.
 // This also lets a conversation switch between Claude and Codex and keep its context.
 
-const ENGINE_NAMES = { claude: "Claude Code", codex: "ChatGPT Codex" };
+const ENGINE_NAMES = { claude: "Claude Code", codex: "ChatGPT Codex", basic: "ChatGPT (Basic)" };
 
 function speaker(message) {
   if (message.role === "user") return "User";
@@ -24,7 +24,7 @@ function body(message) {
 
 // messages: [{ role: "user" | "assistant", content: "...", model?: "claude" | "codex", file_attachments?: [{ name, content }] }]
 // imagePaths: absolute paths of images attached to the newest user message
-function buildPrompt(messages, imagePaths, config) {
+function buildPrompt(messages, imagePaths, config, appContext = "") {
   const turns = messages.filter((m) => m && typeof m.content === "string" && (m.role === "user" || m.role === "assistant"));
   if (turns.length === 0 || turns[turns.length - 1].role !== "user") {
     throw new Error("The last message must be from the user.");
@@ -38,6 +38,7 @@ function buildPrompt(messages, imagePaths, config) {
   while (history.length > 0 && size() > config.maxHistoryChars) history.shift();
 
   const parts = [];
+  if (appContext) parts.push(`DevRelay client reference (for help with the app):\n${appContext}`);
   if (history.length > 0) {
     parts.push("You are continuing a chat conversation. Here is the conversation so far:");
     for (const m of history) parts.push(`[${speaker(m)}]:\n${body(m)}`);

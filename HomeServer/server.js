@@ -11,6 +11,9 @@ const { UsageTracker } = require("./lib/usage");
 const { writeJsonAtomic, writeTextAtomic, withRetry } = require("./lib/files");
 const { createCrypto, MAGIC } = require("./lib/crypto");
 const { checkLogin } = require("./lib/diagnostics");
+const { readSetting } = require("./lib/env");
+const { readApiKey, runBasic, BADGE } = require("./lib/basic");
+const { Sessions, fingerprint } = require("./lib/sessions");
 
 // ---- setup ---------------------------------------------------------------------------------------
 
@@ -22,26 +25,23 @@ try {
   process.exit(1);
 }
 
-// Data folder: CODEX_RELAY_DATA, else config.dataDir, else the mapped X: drive. If the chosen drive
-// isn't mounted, fall back to the local project folder and say so.
-const HOME_DATA = "C:\\ClaudeCode\\Codex\\Data";
-const mappedData = "X:\\Codex\\Data";
-const configuredData = path.resolve(__dirname, config.dataDir || "../Data");
-let DATA = process.env.CODEX_RELAY_DATA ? path.resolve(process.env.CODEX_RELAY_DATA)
-  : config.dataDir === "../Data" && !fs.existsSync(configuredData) && fs.existsSync(mappedData) ? mappedData : configuredData;
-if (!fs.existsSync(path.parse(DATA).root)) {
-  const fallback = fs.existsSync(HOME_DATA) ? HOME_DATA : path.resolve(__dirname, "../Data");
-  console.log(`WARNING: ${path.parse(DATA).root} is not reachable. Using ${fallback} instead.`);
-  DATA = fallback;
-}
+// An absolute DATA_DIR can be set per launch or in HomeServer/.env.
+const configuredData = process.env.DATA_DIR || process.env.CODEX_RELAY_DATA ||
+  readSetting("DATA_DIR") || config.dataDir || "../Data";
+const DATA = path.resolve(__dirname, configuredData);
 const IN = path.join(DATA, "in");
 const OUT = path.join(DATA, "out");
 const PROCESSING = path.join(DATA, "processing");
+const HISTORY = path.join(DATA, "history");
 const WORK = path.resolve(__dirname, config.workDir);
 function ensureFolders() {
-  for (const dir of [DATA, IN, OUT, PROCESSING, WORK]) fs.mkdirSync(dir, { recursive: true });
+  for (const dir of [DATA, IN, OUT, PROCESSING, HISTORY, WORK]) fs.mkdirSync(dir, { recursive: true });
 }
 ensureFolders();
+
+let apiKey = "";
+try { apiKey = readApiKey(); }
+catch { console.warn("Cannot read OPENAI_API_KEY. Basic ChatGPT will be unavailable."); }
 
 const ENGINES = {
   claude: { exe: findExecutable("claude", config.claudePath), run: runClaude, label: "Claude Code" },
@@ -86,6 +86,31 @@ function remember(id) {
   } catch (err) { log("Could not save the answered-id list:", err.message); }
 }
 
+const sessions = new Sessions(HISTORY, secure);
+sessions.prune();
+
+// Model tags the client can pick -> engine and the name that engine's CLI or API expects. Editable in config.json.
+const MODELS = {
+  "gpt-4o-mini": { engine: "basic", api: "gpt-4o-mini" },
+  "gpt-4o": { engine: "basic", api: "gpt-4o" },
+  "claude-3-5-haiku": { engine: "claude", cli: "haiku" },
+  "claude-3-5-sonnet": { engine: "claude", cli: "sonnet" },
+  "opus-5.5": { engine: "claude", cli: "claude-opus-5-5" },
+  "sonnet-5.5": { engine: "claude", cli: "claude-sonnet-5-5" },
+  "fable-5.2": { engine: "claude", cli: "claude-fable-5-2" }, // needs usage credits
+  "haiku-5.5": { engine: "claude", cli: "claude-haiku-5-5" },
+  // Codex: the tag is the model name the CLI expects
+  ...Object.fromEntries(["gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-astra", "gpt-6-sol", "gpt-6-luna",
+    "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"].map((m) => [m, { engine: "codex", cli: m }])),
+  ...(config.models || {}),
+};
+
+const EFFORTS = ["low", "medium", "high"];
+// Output limits the client offers. The CLIs have no switch that shortens an answer, so the model is asked in words.
+const LENGTHS = {
+  300: "(Answer concisely: stay within about 300 tokens, roughly 200 words.)",
+  2000: "(A detailed answer is welcome: stay within about 2000 tokens.)",
+};
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const IMAGE_PATTERN = /^image_[A-Za-z0-9_-]{1,80}\.png$/;
 
@@ -95,8 +120,8 @@ function log(...args) {
 
 // ---- job queue: one job at a time per engine ------------------------------------------------------
 
-const queues = { claude: [], codex: [] };
-const busy = { claude: 0, codex: 0 };
+const queues = { claude: [], codex: [], basic: [] };
+const busy = { claude: 0, codex: 0, basic: 0 };
 const known = new Set(); // request ids already picked up
 
 // The answer file: encrypted when a key is set, plain JSON otherwise.
@@ -109,12 +134,22 @@ function respond(job, result, startedAt) {
   const response = {
     id: job.id,
     conversation_id: job.conversation_id,
-    model: job.model,
+    model: result.model || job.model,
     status: result.ok ? "done" : "error",
     text: result.text,
+    requestId: job.id,
+    sessionId: job.sessionId || "",
+    reply: result.text,
+    modelUsed: result.model === "basic" ? "basic" : job.tag || job.model,
     error: result.ok ? null : result.error,
     engine_status: result.status,
-    usage: result.usage,
+    // exact counts as reported by the CLI or API (input includes cached tokens)
+    usage: result.usage && {
+      ...result.usage,
+      inputTokens: result.usage.input_tokens || 0,
+      outputTokens: result.usage.output_tokens || 0,
+      totalTokens: (result.usage.input_tokens || 0) + (result.usage.output_tokens || 0),
+    },
     duration_ms: Date.now() - startedAt,
     finished_at: Date.now(),
   };
@@ -174,26 +209,87 @@ function pictures(job) {
   return { dir, files, clean() { fs.rmSync(dir, { recursive: true, force: true }); } };
 }
 
+// The messages before the newest one (the client already leaves out failed answers).
+function priorTurns(job) {
+  return job.messages.filter((m) => m && typeof m.content === "string" && (m.role === "user" || m.role === "assistant")).slice(0, -1);
+}
+
+// Id of a CLI session that has seen exactly the earlier turns of this chat, or null.
+// Only Claude Code continues a session; Codex gets the transcript again.
+function resumable(job, engineName) {
+  if (engineName !== "claude" || !job.sessionId) return null;
+  const known = sessions.load(job.sessionId).cli[engineName];
+  const prior = priorTurns(job);
+  // a resumed session carries the whole chat; past the window, start a fresh one with only the recent messages
+  if (!known || !known.id || prior.length === 0 || prior.length > config.maxHistoryMessages) return null;
+  return known.count === prior.length && known.tail === fingerprint(prior[prior.length - 1].content) ? known.id : null;
+}
+
+// Appends this exchange to Data/history/<sessionId>.json and notes which CLI session knows it.
+function rememberTurn(job, engineName, result) {
+  if (!job.sessionId || !result.ok) return;
+  try {
+    const history = sessions.load(job.sessionId);
+    const prior = priorTurns(job);
+    const latest = job.messages[job.messages.length - 1];
+    history.turns = [...prior, latest, { role: "assistant", content: result.text, model: engineName }]
+      .map((m) => ({ role: m.role, content: m.content, model: m.model || undefined }));
+    if (result.sessionId) history.cli[engineName] = { id: result.sessionId, count: prior.length + 2, tail: fingerprint(result.text) };
+    sessions.save(history);
+  } catch (err) { log(`Could not save the history of ${job.sessionId}:`, err.message); }
+}
+
 async function work(model) {
   if (busy[model] > 0 || queues[model].length === 0) return;
   const job = queues[model].shift();
   busy[model] += 1; // always released at the end, or this engine would stop answering
   heartbeat(); // show "Running" at once
   const engine = ENGINES[model];
+  const label = engine?.label || "ChatGPT (Basic)";
   const startedAt = Date.now();
-  log(`-> ${engine.label} request ${job.id} (${job.messages.length} messages)`);
+  log(`-> ${label} request ${job.id} (${job.messages.length} messages, model ${job.cliModel || job.apiModel || "default"}, effort ${job.effort || "default"})`);
 
   let result;
   let images;
   let stream;
   try {
-    if (!engine.exe) throw new Error(`${engine.label} CLI was not found on this PC. Set its path in HomeServer\\config.json.`);
+    if (engine && !engine.exe) throw new Error(`${engine.label} CLI was not found on this PC. Set its path in HomeServer\\config.json.`);
     // pictures from earlier turns too, so "what is in that picture?" still works
     images = pictures(job);
-    const prompt = buildPrompt(job.messages, images.files, config);
-    stream = openStream(job.id);
-    result = await engine.run(engine.exe, prompt, images.files,
-      { inDir: images.dir, workDir: WORK, timeoutMs: config.timeoutMs, onText: (text) => stream.write(text) });
+    // The API gets image bytes separately. Keep server-local file paths out of its prompt.
+    const askBasic = () => runBasic(apiKey, buildPrompt(job.messages, [], config, job.app_context), images.files, config.timeoutMs, job.apiModel, job.maxTokens);
+    if (engine) {
+      stream = openStream(job.id);
+      const ask = (resumeId) => engine.run(engine.exe,
+        // a resumed session already knows the chat: send only the newest message
+        (resumeId ? buildPrompt(job.messages.slice(-1), images.files, config) : buildPrompt(job.messages, images.files, config, job.app_context)) +
+          (job.maxTokens ? "\n\n" + LENGTHS[job.maxTokens] : ""),
+        images.files,
+        { inDir: images.dir, workDir: WORK, timeoutMs: config.timeoutMs, onText: (text) => stream.write(text), model: job.cliModel, effort: job.effort, resumeId });
+      const resumeId = resumable(job, model);
+      if (resumeId) log(`   continuing Claude session for chat ${job.sessionId}`);
+      result = await ask(resumeId);
+      if (resumeId && !result.ok && !["Not logged in", "Limit reached", "Timed out"].includes(result.status)) {
+        log(`   resuming ${job.sessionId} failed, sending the whole chat instead`);
+        result = await ask(null);
+      }
+      if (!result.ok && result.status === "Limit reached" && job.allow_fallback) {
+        problems[model] = `${label}: ${result.error}`;
+        usage.record(model, result);
+        const fallback = await askBasic();
+        usage.record("basic", fallback);
+        result = fallback.ok
+          ? { ...fallback, text: BADGE + "\n\n" + fallback.text }
+          : { ...result, error: `${result.error}\nChatGPT (Basic) fallback unavailable: ${fallback.error}` };
+      } else {
+        problems[model] = result.ok ? null : ["Not logged in", "Limit reached"].includes(result.status) ? `${label}: ${result.error}` : problems[model];
+        usage.record(model, result);
+      }
+    } else {
+      result = await askBasic();
+      usage.record("basic", result);
+    }
+    rememberTurn(job, model, result);
   } catch (err) {
     result = { ok: false, text: "", usage: null, status: "Error", error: String(err.message || err) };
   }
@@ -202,11 +298,8 @@ async function work(model) {
     if (stream) stream.close();
     if (images) images.clean();
   } catch (err) { log("Cleanup after the job failed:", err.message); }
-  // a failed login or used-up quota is shown to the client until a request succeeds again
-  problems[model] = result.ok ? null : ["Not logged in", "Limit reached"].includes(result.status) ? `${engine.label}: ${result.error}` : problems[model];
-  usage.record(model, result);
   respond(job, result, startedAt);
-  log(`<- ${engine.label} request ${job.id}: ${result.ok ? "done" : "error: " + result.error} (${Date.now() - startedAt} ms)`);
+  log(`<- ${label} request ${job.id}: ${result.ok ? "done" : "error: " + result.error} (${Date.now() - startedAt} ms)`);
   busy[model] -= 1;
   heartbeat();
   work(model);
@@ -291,17 +384,37 @@ function pickUp(file) {
     return;
   }
 
-  const model = request.model === "codex" ? "codex" : request.model === "claude" ? "claude" : null;
+  // Current clients send "provider" (engine), "model" (tag) and "effort". Older ones send the engine in "model".
+  const isEngine = (name) => typeof name === "string" && Object.hasOwn(queues, name);
+  let model = isEngine(request.provider) ? request.provider : isEngine(request.model) ? request.model : null;
+  const tag = typeof request.model_id === "string" ? request.model_id : typeof request.model === "string" && !isEngine(request.model) ? request.model : "";
+  const choice = Object.hasOwn(MODELS, tag) ? MODELS[tag] : null;
+  if (choice && !model) model = choice.engine;
+  const useChoice = choice && choice.engine === model;
+  const sessionId = request.sessionId || request.session_id;
   const job = {
     id,
     model: model || String(request.model),
+    sessionId: typeof sessionId === "string" && ID_PATTERN.test(sessionId) ? sessionId : "",
+    effort: EFFORTS.includes(request.effort) ? request.effort : undefined,
+    maxTokens: Object.hasOwn(LENGTHS, request.maxTokens) ? Number(request.maxTokens) : undefined,
+    tag: useChoice ? tag : "",
+    cliModel: useChoice ? choice.cli : undefined,
+    apiModel: useChoice ? choice.api : undefined,
+    allow_fallback: request.allow_fallback === true,
     conversation_id: String(request.conversation_id || ""),
+    app_context: typeof request.app_context === "string" ? request.app_context.slice(0, 8000) : "",
     messages: Array.isArray(request.messages) ? request.messages : [],
     images: Array.isArray(request.images) ? request.images : [],
     processingFile,
   };
   if (!model) {
-    respond(job, { ok: false, text: "", usage: null, status: "Error", error: `Unknown model "${request.model}". Use "claude" or "codex".` }, Date.now());
+    respond(job, { ok: false, text: "", usage: null, status: "Error", error: `Unknown model "${request.model}". Use "claude", "codex" or "basic", or a model from config.json.` }, Date.now());
+    return;
+  }
+  // never answer with a different model than the one asked for
+  if (tag && !useChoice) {
+    respond(job, { ok: false, text: "", usage: null, status: "Error", error: `Model "${tag.slice(0, 60)}" is not set up for ${model}. Add it under "models" in HomeServer\\config.json.` }, Date.now());
     return;
   }
   queues[model].push(job);
@@ -383,8 +496,8 @@ function heartbeat() {
       timestamp: Date.now(),
       is_processing: processes.is_processing,
       processes,
-      queue: { claude: queues.claude.length, codex: queues.codex.length },
-      engines: { claude: Boolean(ENGINES.claude.exe), codex: Boolean(ENGINES.codex.exe) },
+      queue: { claude: queues.claude.length, codex: queues.codex.length, basic: queues.basic.length },
+      engines: { claude: Boolean(ENGINES.claude.exe), codex: Boolean(ENGINES.codex.exe), basic: Boolean(apiKey) },
       encrypted: secure.enabled,
       key_id: secure.keyId,
       diagnostics: currentDiagnostics(),
@@ -409,6 +522,7 @@ process.on("SIGBREAK", shutdown);
 
 log("HomeServer started. Data folder:", DATA);
 for (const [name, e] of Object.entries(ENGINES)) log(`  ${e.label}: ${e.exe || "NOT FOUND"}`);
+log(`  ChatGPT (Basic): ${apiKey ? "API key configured" : "OPENAI_API_KEY not configured"}`);
 log(secure.enabled ? `  Encryption: AES-256-GCM (key ${secure.keyId})` : "  WARNING: no RELAY_KEY in .env, files are NOT encrypted.");
 // From here on, log an unexpected error instead of losing the watcher (each job's try/finally frees its engine).
 // Not earlier: a failure while starting must stop with an error, so start.bat shows it.
