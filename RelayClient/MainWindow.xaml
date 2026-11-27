@@ -28,6 +28,7 @@
          <MenuItem Header="Click-through HUD" IsCheckable="True" x:Name="PassOption" Click="PassClick"/>
         </ContextMenu></Button.ContextMenu>
        </Button>
+       <CheckBox x:Name="WindowPrivacy" Content="Window Privacy Protection" Foreground="#EEEEEE" VerticalAlignment="Center" Margin="12,0,0,0" Click="PrivacyClick" ToolTip="Protect this window in supported Windows screen captures"/>
        <CheckBox x:Name="AutoClipboard" Content="Auto-Clipboard Monitor" Foreground="#EEEEEE" VerticalAlignment="Center" Margin="16,0" Checked="ClipChanged" Unchecked="ClipChanged" ToolTip="Queue copied text in the composer. Press Send to submit."/>
        <TextBlock Text="Window title" Foreground="#CCCCCC" VerticalAlignment="Center"/>
        <ComboBox x:Name="TitlePicker" AutomationProperties.Name="Window title" Width="176" Margin="8,0,16,0" IsEditable="True" IsTextSearchEnabled="False" ToolTip="Select a preset or type a custom title"/>
@@ -96,7 +97,7 @@
                 </StackPanel>
             </Border>
 
-            <ListBox x:Name="ChatList" Background="Transparent" BorderThickness="0" Margin="8,0"
+            <ListBox x:Name="ChatList" Background="Transparent" BorderThickness="0" Margin="8,0" Style="{StaticResource DarkList}"
                      ItemContainerStyle="{StaticResource ChatRow}" SelectionChanged="ChatList_SelectionChanged"
                      HorizontalContentAlignment="Stretch"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
