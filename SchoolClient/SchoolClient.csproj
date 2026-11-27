@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- The Windows version in the target name gives access to the built-in OCR (Windows.Media.Ocr). -->
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SchoolClient</AssemblyName>
+    <RootNamespace>SchoolClient</RootNamespace>
+    <Version>2.0.0</Version>
+    <!-- Per-monitor DPI awareness, so screen snips line up on every monitor. -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Keep "dotnet publish -o bin\" output and saved chats out of the compiled sources. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);saved_chats\**;cache\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="settings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

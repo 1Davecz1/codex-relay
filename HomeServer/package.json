@@ -1,0 +1,13 @@
+{
+  "name": "homeserver",
+  "version": "2.0.0",
+  "private": true,
+  "description": "File relay between SchoolClient and the Claude Code / ChatGPT Codex CLIs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,639 @@
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media.Animation;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+using Microsoft.Win32;
+using SchoolClient.Controls;
+using SchoolClient.Services;
+
+namespace SchoolClient;
+
+public partial class MainWindow : Window
+{
+    private const string DefaultHint = "Enter to send  ·  Shift+Enter for a new line  ·  Drop or paste files and images  ·  Alt+S reads screen text";
+    private static readonly TimeSpan AnswerTimeout = TimeSpan.FromMinutes(11);
+
+    private readonly ObservableCollection<ChatSession> _chats;
+    private readonly StatusReader _status = new();
+    private readonly DispatcherTimer _statusTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+    private ChatSession _current = new();
+    private bool _busy;
+    private readonly HistoryCache _history = new(AppPaths.HistoryFile);
+    private MiniWindow? _mini;
+    private GlobalHotkey? _snipKey;
+    private bool _snipping;
+    private bool _exiting;
+    private Typewriter? _typewriter;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        _chats = new ObservableCollection<ChatSession>(ChatStore.LoadAll());
+        ChatList.ItemsSource = _chats;
+        SetUpSearch();
+        SetUpPaste();
+        HintText.Text = DefaultHint;
+        MessageRenderer.InspectRequested += InspectCode;
+        Sandbox.CloseRequested += CloseSandbox;
+
+        _statusTimer.Tick += (_, _) => RefreshStatus();
+        _statusTimer.Start();
+        RefreshStatus();
+        ShowChat(new ChatSession { Model = SelectedModel });
+        InputBox.Focus();
+
+        SourceInitialized += (_, _) =>
+        {
+            _snipKey = new GlobalHotkey(this, GlobalHotkey.Alt, 0x53 /* S */, () => _ = SnipAsync());
+            if (!_snipKey.Registered) HintText.Text = "Alt+S is used by another program. Use the Snip button instead.";
+        };
+        Closed += (_, _) =>
+        {
+            _exiting = true;
+            _snipKey?.Dispose();
+            Application.Current.Shutdown(); // also closes the hidden mini-widget
+        };
+    }
+
+    // Used by "--snapshot" (see App.xaml.cs): open a saved chat, pick the model, show the usage panel.
+    public Window PrepareSnapshot(string? chatId, bool codex, bool usage, bool help, bool mini)
+    {
+        var chat = _chats.FirstOrDefault(c => c.Id == chatId);
+        if (chat != null) ChatList.SelectedItem = chat;
+        if (codex) ModelCodex.IsChecked = true;
+        if (usage) Usage_Click(this, new RoutedEventArgs());
+        if (help) ShowHelp();
+        if (!mini) return this;
+        ShowMini();
+        return _mini!;
+    }
+
+    private string SelectedModel => ModelCodex.IsChecked == true ? "codex" : "claude";
+    private static string ModelName(string model) => model == "codex" ? "ChatGPT Codex" : "Claude Code";
+
+    // ==================== Chats ====================
+
+    // typed = a freshly received answer that should be revealed word by word.
+    private void ShowChat(ChatSession chat, ChatMessage? typed = null)
+    {
+        _typewriter?.Complete();
+        _typewriter = null;
+        if (chat != _current) AlertBanner.Visibility = Visibility.Collapsed;
+        _current = chat;
+        ModelClaude.IsChecked = chat.Model != "codex";
+        ModelCodex.IsChecked = chat.Model == "codex";
+        ChatTitle.Text = chat.Title;
+        MessagesPanel.Children.Clear();
+        foreach (var message in chat.Messages)
+        {
+            if (message != typed) { MessagesPanel.Children.Add(MessageRenderer.Build(message)); continue; }
+
+            var writer = new Typewriter();
+            var bubble = MessageRenderer.Build(message, writer);
+            // A click anywhere on the bubble shows the whole answer immediately.
+            bubble.PreviewMouseLeftButtonDown += (_, _) => writer.Complete();
+            writer.Progressed += FollowTyping;
+            MessagesPanel.Children.Add(bubble);
+            _typewriter = writer;
+        }
+        EmptyHint.Visibility = chat.Messages.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        MessagesScroll.ScrollToEnd();
+        _typewriter?.Start();
+        UpdateContextBar();
+    }
+
+    private bool _followTyping = true;
+
+    // Keeps the newest text in view, unless the user scrolled up to read something else.
+    private void FollowTyping()
+    {
+        if (_followTyping) MessagesScroll.ScrollToEnd();
+    }
+
+    private void Messages_ScrollChanged(object sender, ScrollChangedEventArgs e)
+    {
+        // Only react to the user's own scrolling, not to the content growing.
+        if (e.ExtentHeightChange == 0 && e.ViewportHeightChange == 0)
+            _followTyping = MessagesScroll.VerticalOffset >= MessagesScroll.ScrollableHeight - 24;
+    }
+
+    private void NewChat_Click(object sender, RoutedEventArgs e)
+    {
+        ChatList.SelectedItem = null;
+        ShowChat(new ChatSession { Model = SelectedModel }); // new conversation_id = fresh memory
+        InputBox.Focus();
+    }
+
+    private void ChatList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ChatList.SelectedItem is ChatSession chat && chat != _current) ShowChat(chat);
+    }
+
+    // The chat a context-menu entry belongs to (the row that was right-clicked, not just the selected one).
+    private static ChatSession? ChatOf(object menuItem) => (menuItem as FrameworkElement)?.DataContext as ChatSession;
+
+    private void PinChat_Click(object sender, RoutedEventArgs e)
+    {
+        if (ChatOf(sender) is { } chat) SetPinned(chat, !chat.IsPinned);
+    }
+
+    private void SetPinned(ChatSession chat, bool pinned)
+    {
+        chat.IsPinned = pinned;
+        ChatStore.Save(chat);
+        RefreshSidebar();
+    }
+
+    private void RenameChat_Click(object sender, RoutedEventArgs e)
+    {
+        if (ChatOf(sender) is not { } chat) return;
+        var dialog = new RenameWindow(chat.Title) { Owner = this };
+        if (dialog.ShowDialog() != true) return;
+        chat.Title = dialog.NewTitle;
+        ChatStore.Save(chat);
+        if (chat == _current) ChatTitle.Text = chat.Title;
+        RefreshSidebar();
+    }
+
+    private void DeleteChat_Click(object sender, RoutedEventArgs e)
+    {
+        if (ChatOf(sender) is not { } chat) return;
+        if (MessageBox.Show(this, $"Delete \"{chat.Title}\"?", "Delete chat", MessageBoxButton.YesNo, MessageBoxImage.Warning)
+            != MessageBoxResult.Yes) return;
+        try { ChatStore.Delete(chat); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, ex.Message, "Delete chat");
+            return;
+        }
+        _chats.Remove(chat);
+        if (chat == _current) ShowChat(new ChatSession { Model = SelectedModel });
+    }
+
+    // Re-sorts the list (pinned first, then newest) and redraws the rows.
+    private void RefreshSidebar()
+    {
+        var sorted = ChatStore.Sort(_chats);
+        _chats.Clear();
+        foreach (var chat in sorted) _chats.Add(chat);
+        ChatList.SelectedItem = _chats.Contains(_current) ? _current : null;
+    }
+
+    private void Model_Checked(object sender, RoutedEventArgs e)
+    {
+        if (IsLoaded) _current.Model = SelectedModel; // a chat can switch engines and keep its history
+    }
+
+    // Called after a new message: updates the time, writes the file and moves the chat up the list.
+    private void SaveCurrent()
+    {
+        _current.UpdatedAt = DateTime.Now;
+        ChatStore.Save(_current);
+        if (!_chats.Contains(_current)) _chats.Add(_current);
+        RefreshSidebar();
+    }
+
+    // ==================== Sending ====================
+
+    private void Send_Click(object sender, RoutedEventArgs e) => _ = SendAsync();
+
+    private async Task SendAsync()
+    {
+        string text = InputBox.Text.Trim();
+        if (_busy || (text.Length == 0 && _pendingImages.Count == 0 && _pendingFiles.Count == 0)) return;
+        if (!Directory.Exists(AppPaths.DataDir))
+        {
+            MessageBox.Show($"The Data folder can't be reached:\n{AppPaths.DataDir}\n\nCheck the drive, or set DataDir in settings.json.", "Offline");
+            return;
+        }
+
+        string model = SelectedModel;
+        var userMessage = new ChatMessage
+        {
+            Role = "user",
+            Content = text.Length > 0 ? text : "(see the attachment)",
+            Model = model,
+            Images = new List<string>(_pendingImages),
+            Files = new List<FileAttachment>(_pendingFiles),
+        };
+        _current.Model = model;
+        if (_current.Messages.Count == 0 && _current.Title == "New chat") _current.Title = ChatTitler.FromPrompt(text.Length > 0 ? text : userMessage.Files.FirstOrDefault()?.Name ?? "Image");
+        _current.Messages.Add(userMessage);
+        InputBox.Clear();
+        ClearAttachments();
+        ShowChat(_current);
+        SaveCurrent();
+
+        var request = new RelayRequest
+        {
+            Id = Relay.NewId(),
+            Model = model,
+            ConversationId = _current.Id,
+            Images = userMessage.Images,
+            // The whole conversation goes along every time, so follow-up questions keep their context.
+            Messages = _current.Messages.Where(m => !m.IsError).Select(m => new RelayMessage
+            {
+                Role = m.Role,
+                Content = m.Content,
+                Model = m.Model,
+                Images = m.Images,
+                Files = m.Files,
+            }).ToList(),
+        };
+
+        AlertBanner.Visibility = Visibility.Collapsed;
+        SetBusy(true);
+        var thinking = ShowThinking(model);
+        RelayResponse response;
+        try
+        {
+            response = await Relay.SendAsync(request, AnswerTimeout, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            response = new RelayResponse { Status = "error", Error = ex.Message };
+        }
+        thinking.Stop();
+        SetBusy(false);
+
+        bool ok = response.Status == "done";
+        if (!ok) ShowAlert(response.EngineStatus ?? "Error", model, response.Error ?? "Unknown error.");
+        var reply = new ChatMessage
+        {
+            Role = "assistant",
+            Model = model,
+            Content = ok ? response.Text : $"**{response.EngineStatus ?? "Error"}:** {response.Error}",
+            IsError = !ok,
+        };
+        _current.Messages.Add(reply);
+        SaveCurrent(); // on disk before the animation starts
+        _followTyping = true;
+        ShowChat(_current, ok && IsVisible ? reply : null);
+        _mini?.ShowSnippet(ok ? response.Text : response.Error ?? "Error");
+        if (ok) CacheAnswer(model, userMessage.Content, response.Text);
+        if (IsVisible) InputBox.Focus();
+    }
+
+    // Amber = it will work again later (usage limit, timeout, no answer). Red = something needs fixing.
+    private void ShowAlert(string status, string model, string detail)
+    {
+        bool temporary = status is "Limit reached" or "Timed out" || detail.StartsWith("No answer after");
+        AlertBanner.Background = MessageRenderer.Brush(temporary ? "#4A3A12" : "#4A1E1E");
+        AlertBanner.BorderBrush = Res(temporary ? "Amber" : "Red");
+        AlertTitle.Text = $"{ModelName(model)}: {status}";
+        string tip = status != "Not logged in" ? "" : Environment.NewLine + (model == "codex"
+            ? "On the home PC, run: codex login"
+            : "On the home PC, run claude and type /login.");
+        AlertText.Text = detail + tip;
+        AlertBanner.Visibility = Visibility.Visible;
+    }
+
+    private void CloseAlert_Click(object sender, RoutedEventArgs e) => AlertBanner.Visibility = Visibility.Collapsed;
+
+    private void CacheAnswer(string model, string question, string answer)
+    {
+        try { _history.Add(model, question, answer); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            HintText.Text = "Couldn't write the history cache: " + ex.Message;
+        }
+    }
+
+    private static string MakeTitle(string text)
+    {
+        string line = text.Split('\n')[0].Trim();
+        return line.Length > 48 ? line[..48] + "…" : line;
+    }
+
+    private void SetBusy(bool busy)
+    {
+        _busy = busy;
+        SendButton.IsEnabled = !busy;
+        NewChatButton.IsEnabled = !busy;
+        ChatList.IsEnabled = !busy;
+        ModelClaude.IsEnabled = !busy;
+        ModelCodex.IsEnabled = !busy;
+        if (busy) _mini?.ShowSnippet($"{ModelName(SelectedModel)} is thinking…");
+    }
+
+    // A "thinking" bubble with a running clock, removed when the answer arrives.
+    private DispatcherTimer ShowThinking(string model)
+    {
+        var label = new TextBlock { Foreground = MessageRenderer.Brush("#9A9A9A"), FontStyle = FontStyles.Italic };
+        var bubble = new Border
+        {
+            Child = label,
+            Padding = new Thickness(14, 10, 14, 10),
+            Margin = new Thickness(0, 6, 80, 6),
+            CornerRadius = new CornerRadius(10),
+            Background = MessageRenderer.Brush("#333333"),
+        };
+        MessagesPanel.Children.Add(bubble);
+        MessagesScroll.ScrollToEnd();
+
+        var started = DateTime.Now;
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        void Update()
+        {
+            string waiting = _status.Check() == WatcherState.Online ? "is thinking" : "is waiting for HomeServer";
+            label.Text = $"{ModelName(model)} {waiting}…  {(int)(DateTime.Now - started).TotalSeconds}s";
+        }
+        timer.Tick += (_, _) => Update();
+        Update();
+        timer.Start();
+        return timer;
+    }
+
+    // ==================== Keyboard ====================
+
+    private void InputBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || Keyboard.Modifiers != ModifierKeys.None) return;
+        e.Handled = true;
+        _ = SendAsync();
+    }
+
+    // ==================== Screen snip (OCR) ====================
+
+    private void Snip_Click(object sender, RoutedEventArgs e) => _ = SnipAsync();
+
+    // The recognised text only goes into the input box. Nothing is sent until the user presses Send.
+    private async Task SnipAsync()
+    {
+        if (_snipping) return;
+        _snipping = true;
+        bool wasMini = _mini?.IsVisible == true;
+        Window active = wasMini ? _mini! : this;
+        try
+        {
+            active.Hide(); // so the app itself isn't in the picture
+            await Task.Delay(250);
+            var cropped = await SnipWindow.SelectAsync();
+            active.Show();
+            active.Activate();
+            if (cropped == null) return;
+
+            string text = await ScreenText.ReadAsync(cropped);
+            if (text.Length == 0)
+            {
+                HintText.Text = "No text was found in that area.";
+                _mini?.ShowSnippet(HintText.Text);
+                return;
+            }
+
+            if (wasMini)
+            {
+                _mini!.PutText(text);
+                _mini.ShowSnippet("✔ Text Extracted. Check it, then press Enter.");
+            }
+            else
+            {
+                InputBox.Text = InputBox.Text.Length == 0 ? text : InputBox.Text + Environment.NewLine + text;
+                InputBox.CaretIndex = InputBox.Text.Length;
+                InputBox.Focus();
+                HintText.Text = "✔ Text Extracted. Check it, then press Send.";
+            }
+        }
+        catch (Exception ex)
+        {
+            active.Show();
+            MessageBox.Show(ex.Message, "Screen snip");
+        }
+        finally
+        {
+            _snipping = false;
+        }
+    }
+
+    // ==================== Mini-widget ====================
+
+    private void Mini_Click(object sender, RoutedEventArgs e) => ShowMini();
+
+    private MiniWindow CreateMini()
+    {
+        var mini = new MiniWindow();
+        mini.ExpandRequested += ShowFull;
+        mini.ExitRequested += Close;
+        mini.Closing += (_, e) =>
+        {
+            if (_exiting) return;
+            e.Cancel = true; // Alt+F4 on the pill expands instead
+            ShowFull();
+        };
+        mini.Submitted += text =>
+        {
+            if (_busy) return;
+            InputBox.Text = text;
+            mini.ClearPrompt();
+            _ = SendAsync();
+        };
+        return mini;
+    }
+
+    private void ShowMini()
+    {
+        _mini ??= CreateMini();
+        var last = _current.Messages.LastOrDefault(m => m.Role == "assistant");
+        if (last != null) _mini.ShowSnippet(last.Content);
+        _mini.Show();
+        RefreshStatus();
+        Hide();
+    }
+
+    private void ShowFull()
+    {
+        _mini?.Hide();
+        Show();
+        Activate();
+        InputBox.Focus();
+    }
+
+    // ==================== Offline history ====================
+
+    private void History_Click(object sender, RoutedEventArgs e)
+    {
+        HistoryOverlay.Visibility = Visibility.Visible;
+        HistorySearch.Clear();
+        FillHistory();
+        HistorySearch.Focus();
+    }
+
+    private void CloseHistory_Click(object sender, RoutedEventArgs e) => HistoryOverlay.Visibility = Visibility.Collapsed;
+    private void HistorySearch_Changed(object sender, TextChangedEventArgs e) => FillHistory();
+
+    private void FillHistory()
+    {
+        HistoryResults.Children.Clear();
+        var results = _history.Search(HistorySearch.Text);
+        if (results.Count == 0)
+        {
+            HistoryResults.Children.Add(new TextBlock { Text = "No saved answers match.", Foreground = Res("SubtleText") });
+            return;
+        }
+        foreach (var entry in results)
+        {
+            var answer = MessageRenderer.Build(new ChatMessage { Role = "assistant", Model = entry.Model, Content = entry.Answer, Time = entry.Time });
+            HistoryResults.Children.Add(new Expander
+            {
+                Header = new TextBlock { Text = $"{entry.Time:dd.MM HH:mm}  ·  {MakeTitle(entry.Question)}", Foreground = Res("Text") },
+                Content = answer,
+                Margin = new Thickness(0, 0, 0, 8),
+            });
+        }
+    }
+
+    // ==================== Help & Quick-Guide ====================
+
+    private static readonly (string Title, string How, string What)[] Guide =
+    {
+        ("Model Switcher", "Claude Code | ChatGPT Codex, top right", "Picks which AI answers. A chat keeps its history when you switch."),
+        ("Screen Snip OCR", "Alt + S, or the Snip button", "Drag over text on any monitor. The text lands in the input box for you to check and send. Esc cancels."),
+        (@"Inject to X:\", "Button on every code block", @"Saves the code to X:\, X:\Roblox\, X:\Projects\ or a folder you choose. Asks before replacing a file."),
+        ("Mini-Widget", "Mini button", "Small always-on-top bar in the screen corner. Type and press Enter. Click it or Expand to go back."),
+        ("Answer History", "History button", "Searches past answers stored on this PC. Works when HomeServer is offline."),
+        ("Attachments", "Drag and drop, Ctrl + V, or Attach", "Pictures and text/code files (up to 200 KB). Each shows as a chip above the input box; ✕ removes it."),
+        ("Copy", "Copy on a message, Copy Code on a code block", "Puts the raw text on the clipboard."),
+        ("Chat search", "Box above the saved chats", "Filters by title, date, message text or file name."),
+        ("Context bar", "Bottom of the sidebar", "Rough size of this conversation. HomeServer replays at most the last 20 messages."),
+        ("Code Sandbox", "Sandbox button, or Inspect in Sandbox", "Line numbers, highlighting and syntax checks. It never runs the code."),
+        ("Usage & Quota", "Button in the sidebar", "Today's tokens, requests and last status for each AI."),
+        ("Saved chats", "Right-click a chat in the sidebar", "Pin to Top, Rename Chat or Delete Chat. Pinned chats stay above the rest."),
+        ("Typing effect", "Click a typing answer", "New answers appear word by word. A click shows the whole answer at once."),
+        ("Status light", "Bottom of the sidebar", "Green: Watcher Online. Amber: drive reachable, HomeServer not running. Red: Offline."),
+        ("Sending", "Enter / Shift + Enter", "Send, or start a new line."),
+    };
+
+    private void Help_Click(object sender, RoutedEventArgs e) => ShowHelp();
+
+    private void ShowHelp()
+    {
+        if (HelpItems.Children.Count == 0)
+        {
+            foreach (var item in Guide)
+            {
+                var card = new StackPanel();
+                card.Children.Add(new TextBlock { Text = item.Title, Foreground = Res("Text"), FontWeight = FontWeights.Bold, FontSize = 14 });
+                card.Children.Add(new TextBlock { Text = item.How, Foreground = Res("AccentHover"), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 2) });
+                card.Children.Add(new TextBlock { Text = item.What, Foreground = Res("SubtleText"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+                HelpItems.Children.Add(new Border
+                {
+                    Child = card,
+                    Background = Res("CardBg"),
+                    CornerRadius = new CornerRadius(8),
+                    Padding = new Thickness(12, 8, 12, 9),
+                    Margin = new Thickness(0, 0, 0, 8),
+                });
+            }
+        }
+        HelpOverlay.Visibility = Visibility.Visible;
+        HelpSlide.BeginAnimation(TranslateTransform.XProperty,
+            new DoubleAnimation(430, 0, TimeSpan.FromMilliseconds(220)) { EasingFunction = new QuadraticEase() });
+    }
+
+    private void CloseHelp_Click(object sender, RoutedEventArgs e) => HelpOverlay.Visibility = Visibility.Collapsed;
+    private void HelpOverlay_MouseDown(object sender, MouseButtonEventArgs e) => HelpOverlay.Visibility = Visibility.Collapsed;
+
+    // ==================== Heartbeat and CLI badges ====================
+
+    private void RefreshStatus()
+    {
+        var state = _status.Check();
+        (WatcherDot.Fill, WatcherText.Text) = state switch
+        {
+            WatcherState.Online => (Res("Green"), "Watcher Online"),
+            WatcherState.DriveOnly => (Res("Amber"), "Drive Only"),
+            _ => (Res("Red"), "Offline"),
+        };
+
+        _mini?.SetStatus(WatcherDot.Fill, $"{WatcherText.Text} · {ModelName(SelectedModel)}");
+
+        var processes = state == WatcherState.Online ? _status.LastHeartbeat?.Processes : null;
+        SetBadge(ClaudeDot, ClaudeText, processes?.ClaudeActive);
+        SetBadge(CodexDot, CodexText, processes?.CodexActive);
+
+        if (UsageOverlay.Visibility == Visibility.Visible) RefreshUsage();
+    }
+
+    private void SetBadge(Ellipse dot, TextBlock text, bool? running)
+    {
+        dot.Fill = running == true ? Res("Green") : Res("Idle");
+        text.Text = running switch { true => "Running", false => "Idle", null => "Unknown" };
+    }
+
+    private Brush Res(string key) => (Brush)FindResource(key);
+
+    // ==================== Usage & Quota panel ====================
+
+    private void Usage_Click(object sender, RoutedEventArgs e)
+    {
+        RefreshUsage();
+        UsageOverlay.Visibility = Visibility.Visible;
+    }
+
+    private void CloseUsage_Click(object sender, RoutedEventArgs e) => UsageOverlay.Visibility = Visibility.Collapsed;
+    private void RefreshUsage_Click(object sender, RoutedEventArgs e) => RefreshUsage();
+    private void UsageOverlay_MouseDown(object sender, MouseButtonEventArgs e) => UsageOverlay.Visibility = Visibility.Collapsed;
+    private void UsageCard_MouseDown(object sender, MouseButtonEventArgs e) => e.Handled = true; // clicks inside the card don't close it
+
+    private void RefreshUsage()
+    {
+        var usage = _status.ReadUsage();
+        UsageDate.Text = usage == null
+            ? $"No usage.json yet in {AppPaths.DataDir}. Start HomeServer to create it."
+            : $"Today ({usage.Date}) · read from {AppPaths.UsageFile}";
+        FillUsage(ClaudeUsagePanel, "Claude Code", usage?.Claude);
+        FillUsage(CodexUsagePanel, "ChatGPT Codex", usage?.Codex);
+    }
+
+    private void FillUsage(StackPanel panel, string name, EngineUsage? u)
+    {
+        panel.Children.Clear();
+        panel.Children.Add(new TextBlock { Text = name, Foreground = Res("Text"), FontSize = 15, FontWeight = FontWeights.Bold });
+
+        string status = u == null ? "Unknown" : u.Status;
+        Brush pill = status switch { "OK" => Res("Green"), "Unknown" => Res("Idle"), "Limit reached" => Res("Amber"), _ => Res("Red") };
+        panel.Children.Add(new Border
+        {
+            Background = pill,
+            CornerRadius = new CornerRadius(9),
+            Padding = new Thickness(9, 2, 9, 2),
+            Margin = new Thickness(0, 6, 0, 10),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Child = new TextBlock { Text = status, Foreground = Brushes.Black, FontWeight = FontWeights.SemiBold, FontSize = 12 },
+        });
+        if (u == null) return;
+
+        AddRow(panel, "Used today", u.UsageToday);
+        AddRow(panel, "Input tokens", u.InputTokens.ToString("N0"));
+        AddRow(panel, "Output tokens", u.OutputTokens.ToString("N0"));
+        AddRow(panel, "Requests / errors", $"{u.Requests} / {u.Errors}");
+        if (u.CostUsd > 0) AddRow(panel, "Cost (CLI estimate)", $"${u.CostUsd:0.0000}");
+        AddRow(panel, "Last used", u.LastUsed is long ms ? DateTimeOffset.FromUnixTimeMilliseconds(ms).LocalDateTime.ToString("HH:mm:ss") : "-");
+        AddRow(panel, "CLI installed", u.CliFound ? "Yes" : "No");
+        if (!string.IsNullOrEmpty(u.LastError))
+        {
+            panel.Children.Add(new TextBlock
+            {
+                Text = "Last error: " + u.LastError,
+                Foreground = Res("SubtleText"),
+                FontSize = 11,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 8, 0, 0),
+            });
+        }
+    }
+
+    private void AddRow(StackPanel panel, string label, string value)
+    {
+        var row = new Grid { Margin = new Thickness(0, 2, 0, 2) };
+        row.Children.Add(new TextBlock { Text = label, Foreground = Res("SubtleText") });
+        row.Children.Add(new TextBlock { Text = value, Foreground = Res("Text"), HorizontalAlignment = HorizontalAlignment.Right });
+        panel.Children.Add(row);
+    }
+}

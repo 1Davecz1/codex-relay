@@ -1,0 +1,11 @@
+{
+  "dataDir": "../Data",
+  "workDir": "./workspace",
+  "claudePath": "",
+  "codexPath": "",
+  "pollMs": 1000,
+  "heartbeatMs": 3000,
+  "timeoutMs": 600000,
+  "maxHistoryMessages": 20,
+  "maxHistoryChars": 40000
+}

@@ -1,0 +1,46 @@
+<UserControl x:Class="RelayClient.Controls.SandboxPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Background="{StaticResource SidebarBg}" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
+        <DockPanel Margin="12">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <Button DockPanel.Dock="Right" Content="Close" Style="{StaticResource FlatButton}" Click="Close_Click"/>
+                <StackPanel>
+                    <TextBlock Text="Code Sandbox" Foreground="{StaticResource Text}" FontSize="16" FontWeight="Bold"/>
+                    <TextBlock x:Name="InfoText" Text="Press “Inspect in Sandbox” on a code block." Foreground="{StaticResource SubtleText}" FontSize="11"/>
+                </StackPanel>
+            </DockPanel>
+
+            <WrapPanel x:Name="Actions" DockPanel.Dock="Top" Margin="0,0,0,8"/>
+
+            <!-- Output log (this panel never runs the code) -->
+            <DockPanel DockPanel.Dock="Bottom" Height="150" Margin="0,8,0,0">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                    <Button DockPanel.Dock="Right" Content="Clear" Style="{StaticResource SmallButton}" Click="ClearLog_Click"/>
+                    <TextBlock Text="OUTPUT LOG" Foreground="{StaticResource SubtleText}" FontSize="11" VerticalAlignment="Center"/>
+                </DockPanel>
+                <TextBox x:Name="LogBox" IsReadOnly="True" Background="#111111" Foreground="#C9CED8" BorderThickness="0" Padding="8"
+                         FontFamily="Cascadia Mono, Consolas" FontSize="11" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+            </DockPanel>
+
+            <!-- Editor view: line numbers on the left, highlighted code on the right -->
+            <Border Background="#1A1A1A" CornerRadius="6">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <ScrollViewer x:Name="NumberScroll" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+                        <TextBlock x:Name="Numbers" Foreground="#6A6A6A" TextAlignment="Right" Padding="10,8,10,24"
+                                   FontFamily="Cascadia Mono, Consolas" FontSize="12.5" LineHeight="18" LineStackingStrategy="BlockLineHeight"/>
+                    </ScrollViewer>
+                    <ScrollViewer x:Name="CodeScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                  ScrollChanged="CodeScroll_Changed">
+                        <TextBlock x:Name="Code" Foreground="#D4D4D4" Padding="4,8,10,8"
+                                   FontFamily="Cascadia Mono, Consolas" FontSize="12.5" LineHeight="18" LineStackingStrategy="BlockLineHeight"/>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </DockPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,42 @@
+# Build & IDE Output
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Node.js Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime queues: keep only the empty in/out directories
+/Data/*
+!/Data/in/
+!/Data/out/
+/Data/in/*
+/Data/out/*
+!/Data/in/.gitkeep
+!/Data/out/.gitkeep
+cache/
+**/saved_chats/*
+!**/saved_chats/.gitkeep
+/HomeServer/workspace/
+/Injected/
+/graphify-out/
+
+# Environment, credentials and temporary files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.tmp
+*.log
+.npmrc
+.credentials
