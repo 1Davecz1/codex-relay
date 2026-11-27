@@ -37,18 +37,19 @@ public partial class SettingsWindow : Window
         Tray.IsChecked = settings.MinimizeToTray;
         ClickThrough.IsChecked = settings.ClickThrough;
         Transparency.Value = settings.Transparency;
-        AddHotkey("Boss Key", 0);
-        AddHotkey("Screen Snip OCR", 1);
-        AddHotkey("Panic Flush", 2);
+        AddHotkey(HotkeyPanel, "Boss Key", 0);
+        AddHotkey(HotkeyPanel, "Screen Snip OCR", 1);
+        AddHotkey(HotkeyPanel, "Panic Flush", 2);
+        AddHotkey(ClipboardHotkeyPanel, "Auto-Capture Clipboard Hotkey", 3);
         RefreshKeys();
         Closing += (_, _) => { if (capture >= 0) FinishCapture(null); };
         PreviewKeyDown += CaptureKey;
         ready = true;
     }
 
-    private void AddHotkey(string label, int index)
+    private void AddHotkey(Panel parent, string label, int index)
     {
-        HotkeyPanel.Children.Add(new TextBlock { Text = label, Margin = new Thickness(0, 8, 0, 4), FontWeight = FontWeights.SemiBold });
+        parent.Children.Add(new TextBlock { Text = label, Margin = new Thickness(0, 8, 0, 4), FontWeight = FontWeights.SemiBold });
         var row = new DockPanel();
         var clear = new Button { Content = "Clear", Padding = new Thickness(8, 3, 8, 3) };
         clear.Click += (_, _) => { capture = index; FinishCapture(""); };
@@ -63,13 +64,21 @@ public partial class SettingsWindow : Window
         var text = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
         currentKeys.Add(text);
         row.Children.Add(text);
-        HotkeyPanel.Children.Add(row);
+        parent.Children.Add(row);
     }
 
     private void RefreshKeys()
     {
         for (int i = 0; i < currentKeys.Count; i++)
             currentKeys[i].Text = i == capture ? "Waiting for keys…" : string.IsNullOrWhiteSpace(settings.Hotkeys[i]) ? "Disabled" : settings.Hotkeys[i];
+    }
+
+    internal void RefreshClipboardCapture()
+    {
+        bool previous = ready;
+        ready = false;
+        chkAutoCaptureClipboard.IsChecked = settings.CaptureClipboard;
+        ready = previous;
     }
 
     private void CaptureKey(object sender, KeyEventArgs e)

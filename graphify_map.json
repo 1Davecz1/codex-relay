@@ -418,7 +418,7 @@
       "label": "buildPrompt()",
       "file_type": "code",
       "source_file": "HomeServer/lib/prompt.js",
-      "source_location": "L35",
+      "source_location": "L38",
       "_callable": true,
       "_origin": "ast"
     },
@@ -427,7 +427,7 @@
       "label": "imageNames()",
       "file_type": "code",
       "source_file": "HomeServer/lib/prompt.js",
-      "source_location": "L64",
+      "source_location": "L67",
       "_callable": true,
       "_origin": "ast"
     },
@@ -852,7 +852,7 @@
       "label": "priorTurns()",
       "file_type": "code",
       "source_file": "HomeServer/server.js",
-      "source_location": "L224",
+      "source_location": "L227",
       "_callable": true,
       "_origin": "ast"
     },
@@ -861,7 +861,7 @@
       "label": "resumable()",
       "file_type": "code",
       "source_file": "HomeServer/server.js",
-      "source_location": "L230",
+      "source_location": "L233",
       "_callable": true,
       "_origin": "ast"
     },
@@ -870,7 +870,7 @@
       "label": "rememberTurn()",
       "file_type": "code",
       "source_file": "HomeServer/server.js",
-      "source_location": "L240",
+      "source_location": "L243",
       "_callable": true,
       "_origin": "ast"
     },
@@ -879,7 +879,7 @@
       "label": "work()",
       "file_type": "code",
       "source_file": "HomeServer/server.js",
-      "source_location": "L254",
+      "source_location": "L257",
       "_callable": true,
       "_origin": "ast"
     },
@@ -888,7 +888,7 @@
       "label": "setAside()",
       "file_type": "code",
       "source_file": "HomeServer/server.js",
-      "source_location": "L323",
+      "source_location": "L326",
       "_callable": true,
       "_origin": "ast"
     },
@@ -897,7 +897,7 @@
       "label": "setAsideIfOld()",
       "file_type": "code",
       "source_file": "HomeServer/server.js",
-      "source_location": "L330",
+      "source_location": "L333",
       "_callable": true,
       "_origin": "ast"
     },
@@ -906,7 +906,7 @@
       "label": "readRequest()",
       "file_type": "code",
       "source_file": "HomeServer/server.js",
-      "source_location": "L337",
+      "source_location": "L340",
       "_callable": true,
       "_origin": "ast"
     },
@@ -915,7 +915,7 @@
       "label": "refuse()",
       "file_type": "code",
       "source_file": "HomeServer/server.js",
-      "source_location": "L374",
+      "source_location": "L377",
       "_callable": true,
       "_origin": "ast"
     },
@@ -924,7 +924,7 @@
       "label": "pickUp()",
       "file_type": "code",
       "source_file": "HomeServer/server.js",
-      "source_location": "L382",
+      "source_location": "L385",
       "_callable": true,
       "_origin": "ast"
     },
@@ -933,7 +933,7 @@
       "label": "poll()",
       "file_type": "code",
       "source_file": "HomeServer/server.js",
-      "source_location": "L439",
+      "source_location": "L442",
       "_callable": true,
       "_origin": "ast"
     },
@@ -942,7 +942,7 @@
       "label": "diagnostics",
       "file_type": "code",
       "source_file": "HomeServer/server.js",
-      "source_location": "L477",
+      "source_location": "L480",
       "_origin": "ast"
     },
     {
@@ -950,7 +950,7 @@
       "label": "problems",
       "file_type": "code",
       "source_file": "HomeServer/server.js",
-      "source_location": "L478",
+      "source_location": "L481",
       "_origin": "ast"
     },
     {
@@ -958,7 +958,7 @@
       "label": "diagnose()",
       "file_type": "code",
       "source_file": "HomeServer/server.js",
-      "source_location": "L480",
+      "source_location": "L483",
       "_callable": true,
       "_origin": "ast"
     },
@@ -967,7 +967,7 @@
       "label": "currentDiagnostics()",
       "file_type": "code",
       "source_file": "HomeServer/server.js",
-      "source_location": "L494",
+      "source_location": "L497",
       "_callable": true,
       "_origin": "ast"
     },
@@ -976,7 +976,7 @@
       "label": "heartbeat()",
       "file_type": "code",
       "source_file": "HomeServer/server.js",
-      "source_location": "L505",
+      "source_location": "L508",
       "_callable": true,
       "_origin": "ast"
     },
@@ -985,7 +985,7 @@
       "label": "shutdown()",
       "file_type": "code",
       "source_file": "HomeServer/server.js",
-      "source_location": "L526",
+      "source_location": "L529",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2723,35 +2723,35 @@
             "callee": "BeginInit",
             "receiver_type": "BitmapImage",
             "lang": "csharp",
-            "line": "L117",
+            "line": "L120",
             "file": "RelayClient/MainWindow.Attachments.cs"
           },
           {
             "callee": "EndInit",
             "receiver_type": "BitmapImage",
             "lang": "csharp",
-            "line": "L121",
+            "line": "L124",
             "file": "RelayClient/MainWindow.Attachments.cs"
           },
           {
             "callee": "Add",
             "receiver_type": "List",
             "lang": "csharp",
-            "line": "L123",
+            "line": "L133",
             "file": "RelayClient/MainWindow.Attachments.cs"
           },
           {
             "callee": "Remove",
             "receiver_type": "List",
             "lang": "csharp",
-            "line": "L126",
+            "line": "L136",
             "file": "RelayClient/MainWindow.Attachments.cs"
           },
           {
             "callee": "Delete",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L128",
+            "line": "L138",
             "file": "RelayClient/MainWindow.Attachments.cs"
           }
         ]
@@ -2764,7 +2764,7 @@
       "label": ".AttachText()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Attachments.cs",
-      "source_location": "L138",
+      "source_location": "L148",
       "metadata": {
         "arity": 1,
         "signature": "FileAttachment",
@@ -2777,14 +2777,14 @@
             "callee": "Add",
             "receiver_type": "List",
             "lang": "csharp",
-            "line": "L140",
+            "line": "L150",
             "file": "RelayClient/MainWindow.Attachments.cs"
           },
           {
             "callee": "Remove",
             "receiver_type": "List",
             "lang": "csharp",
-            "line": "L143",
+            "line": "L153",
             "file": "RelayClient/MainWindow.Attachments.cs"
           }
         ]
@@ -2797,7 +2797,7 @@
       "label": ".AddChip()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Attachments.cs",
-      "source_location": "L147",
+      "source_location": "L157",
       "metadata": {
         "arity": 4,
         "min_arity": 3,
@@ -2815,7 +2815,7 @@
       "label": ".ClearAttachments()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Attachments.cs",
-      "source_location": "L177",
+      "source_location": "L187",
       "metadata": {
         "arity": 0,
         "signature": "",
@@ -2828,7 +2828,7 @@
             "callee": "Clear",
             "receiver_type": "List",
             "lang": "csharp",
-            "line": "L179",
+            "line": "L189",
             "file": "RelayClient/MainWindow.Attachments.cs"
           }
         ]
@@ -3548,7 +3548,7 @@
       "label": ".LoadHotkeys()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L14",
+      "source_location": "L15",
       "metadata": {
         "arity": 0,
         "signature": "",
@@ -3565,22 +3565,13 @@
       "label": ".RegisterHotkeys()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L20",
+      "source_location": "L21",
       "metadata": {
         "arity": 1,
         "signature": "string[]",
         "namespace": "RelayClient",
         "scope_chain": [
           "s8:0"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Add",
-            "receiver_type": "List",
-            "lang": "csharp",
-            "line": "L31",
-            "file": "RelayClient/MainWindow.Workspace.cs"
-          }
         ]
       },
       "_callable": true,
@@ -3591,55 +3582,30 @@
       "label": ".DisposeHotkeys()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L37",
+      "source_location": "L24",
       "metadata": {
         "arity": 0,
         "signature": "",
         "namespace": "RelayClient",
         "scope_chain": [
           "s8:0"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "Clear",
-            "receiver_type": "List",
-            "lang": "csharp",
-            "line": "L40",
-            "file": "RelayClient/MainWindow.Workspace.cs"
-          }
         ]
       },
       "_callable": true,
       "_origin": "ast"
     },
     {
-      "id": "relayclient_mainwindow_workspace_relayclient_mainwindow_tryparseshortcut",
-      "label": ".TryParseShortcut()",
+      "id": "relayclient_mainwindow_workspace_relayclient_mainwindow_toggleclipboardcapture",
+      "label": ".ToggleClipboardCapture()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L43",
+      "source_location": "L26",
       "metadata": {
-        "arity": 3,
-        "signature": "string?,out uint,out uint",
+        "arity": 0,
+        "signature": "",
         "namespace": "RelayClient",
         "scope_chain": [
           "s8:0"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "TryParse",
-            "receiver_type": "Enum",
-            "lang": "csharp",
-            "line": "L57",
-            "file": "RelayClient/MainWindow.Workspace.cs"
-          },
-          {
-            "callee": "VirtualKeyFromKey",
-            "receiver_type": "KeyInterop",
-            "lang": "csharp",
-            "line": "L58",
-            "file": "RelayClient/MainWindow.Workspace.cs"
-          }
         ]
       },
       "_callable": true,
@@ -3650,7 +3616,7 @@
       "label": ".SettingsClick()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L62",
+      "source_location": "L35",
       "metadata": {
         "arity": 2,
         "signature": "object,RoutedEventArgs",
@@ -3667,7 +3633,7 @@
       "label": ".ApplyHotkeys()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L68",
+      "source_location": "L42",
       "metadata": {
         "arity": 1,
         "signature": "string[]",
@@ -3684,7 +3650,7 @@
       "label": ".ShowAnimatedDialog()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L79",
+      "source_location": "L53",
       "metadata": {
         "arity": 1,
         "signature": "Window",
@@ -3697,21 +3663,21 @@
             "callee": "BeginAnimation",
             "receiver_type": "Window",
             "lang": "csharp",
-            "line": "L83",
+            "line": "L57",
             "file": "RelayClient/MainWindow.Workspace.cs"
           },
           {
             "callee": "Close",
             "receiver_type": "Window",
             "lang": "csharp",
-            "line": "L97",
+            "line": "L71",
             "file": "RelayClient/MainWindow.Workspace.cs"
           },
           {
             "callee": "ShowDialog",
             "receiver_type": "Window",
             "lang": "csharp",
-            "line": "L100",
+            "line": "L74",
             "file": "RelayClient/MainWindow.Workspace.cs"
           }
         ]
@@ -3740,7 +3706,7 @@
       "label": ".PanicFlushAsync()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L108",
+      "source_location": "L82",
       "metadata": {
         "arity": 0,
         "signature": "",
@@ -3753,42 +3719,42 @@
             "callee": "Clear",
             "receiver_type": "InputBox",
             "lang": "csharp",
-            "line": "L117",
+            "line": "L91",
             "file": "RelayClient/MainWindow.Workspace.cs"
           },
           {
             "callee": "Add",
             "receiver_type": "List",
             "lang": "csharp",
-            "line": "L123",
+            "line": "L97",
             "file": "RelayClient/MainWindow.Workspace.cs"
           },
           {
             "callee": "Cancel",
             "receiver_type": "CancellationTokenSource",
             "lang": "csharp",
-            "line": "L128",
+            "line": "L102",
             "file": "RelayClient/MainWindow.Workspace.cs"
           },
           {
             "callee": "ToArray",
             "receiver_type": "HashSet",
             "lang": "csharp",
-            "line": "L137",
+            "line": "L111",
             "file": "RelayClient/MainWindow.Workspace.cs"
           },
           {
             "callee": "Combine",
             "receiver_type": "Path",
             "lang": "csharp",
-            "line": "L139",
+            "line": "L113",
             "file": "RelayClient/MainWindow.Workspace.cs"
           },
           {
             "callee": "Delete",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L143",
+            "line": "L117",
             "file": "RelayClient/MainWindow.Workspace.cs"
           }
         ]
@@ -3801,7 +3767,7 @@
       "label": ".ScratchNew()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L158",
+      "source_location": "L132",
       "metadata": {
         "arity": 2,
         "signature": "object,RoutedEventArgs",
@@ -3814,14 +3780,14 @@
             "callee": "Show",
             "receiver_type": "MessageBox",
             "lang": "csharp",
-            "line": "L160",
+            "line": "L134",
             "file": "RelayClient/MainWindow.Workspace.cs"
           },
           {
             "callee": "Clear",
             "receiver_type": "Scratch",
             "lang": "csharp",
-            "line": "L161",
+            "line": "L135",
             "file": "RelayClient/MainWindow.Workspace.cs"
           }
         ]
@@ -3834,7 +3800,7 @@
       "label": ".ScratchSave()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L164",
+      "source_location": "L138",
       "metadata": {
         "arity": 2,
         "signature": "object,RoutedEventArgs",
@@ -3847,21 +3813,21 @@
             "callee": "ShowDialog",
             "receiver_type": "SaveFileDialog",
             "lang": "csharp",
-            "line": "L167",
+            "line": "L141",
             "file": "RelayClient/MainWindow.Workspace.cs"
           },
           {
             "callee": "WriteAllText",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L168",
+            "line": "L142",
             "file": "RelayClient/MainWindow.Workspace.cs"
           },
           {
             "callee": "Show",
             "receiver_type": "MessageBox",
             "lang": "csharp",
-            "line": "L169",
+            "line": "L143",
             "file": "RelayClient/MainWindow.Workspace.cs"
           }
         ]
@@ -3874,7 +3840,7 @@
       "label": ".ScratchWrap()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L172",
+      "source_location": "L146",
       "metadata": {
         "arity": 2,
         "signature": "object,RoutedEventArgs",
@@ -3891,7 +3857,7 @@
       "label": ".ScratchChanged()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L175",
+      "source_location": "L149",
       "metadata": {
         "arity": 2,
         "signature": "object,TextChangedEventArgs",
@@ -3908,7 +3874,7 @@
       "label": ".Fade()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L180",
+      "source_location": "L154",
       "metadata": {
         "arity": 3,
         "signature": "double,double,int",
@@ -3921,7 +3887,7 @@
             "callee": "FromMilliseconds",
             "receiver_type": "TimeSpan",
             "lang": "csharp",
-            "line": "L181",
+            "line": "L155",
             "file": "RelayClient/MainWindow.Workspace.cs"
           }
         ]
@@ -3942,7 +3908,7 @@
       "label": ".SidebarClick()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L183",
+      "source_location": "L157",
       "metadata": {
         "arity": 2,
         "signature": "object,RoutedEventArgs",
@@ -3955,21 +3921,21 @@
             "callee": "BeginAnimation",
             "receiver_type": "TranslateTransform",
             "lang": "csharp",
-            "line": "L197",
+            "line": "L171",
             "file": "RelayClient/MainWindow.Workspace.cs"
           },
           {
             "callee": "FromMilliseconds",
             "receiver_type": "TimeSpan",
             "lang": "csharp",
-            "line": "L197",
+            "line": "L171",
             "file": "RelayClient/MainWindow.Workspace.cs"
           },
           {
             "callee": "BeginAnimation",
             "receiver_type": "ChatSidebar",
             "lang": "csharp",
-            "line": "L198",
+            "line": "L172",
             "file": "RelayClient/MainWindow.Workspace.cs"
           }
         ]
@@ -3982,7 +3948,7 @@
       "label": ".LatestClick()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L202",
+      "source_location": "L176",
       "metadata": {
         "arity": 2,
         "signature": "object,RoutedEventArgs",
@@ -3995,28 +3961,28 @@
             "callee": "Pow",
             "receiver_type": "Math",
             "lang": "csharp",
-            "line": "L207",
+            "line": "L181",
             "file": "RelayClient/MainWindow.Workspace.cs"
           },
           {
             "callee": "ScrollToVerticalOffset",
             "receiver_type": "MessagesScroll",
             "lang": "csharp",
-            "line": "L208",
+            "line": "L182",
             "file": "RelayClient/MainWindow.Workspace.cs"
           },
           {
             "callee": "Delay",
             "receiver_type": "Task",
             "lang": "csharp",
-            "line": "L209",
+            "line": "L183",
             "file": "RelayClient/MainWindow.Workspace.cs"
           },
           {
             "callee": "ScrollToEnd",
             "receiver_type": "MessagesScroll",
             "lang": "csharp",
-            "line": "L212",
+            "line": "L186",
             "file": "RelayClient/MainWindow.Workspace.cs"
           }
         ]
@@ -4029,7 +3995,7 @@
       "label": ".FilesClick()",
       "file_type": "code",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L216",
+      "source_location": "L190",
       "metadata": {
         "arity": 2,
         "signature": "object,RoutedEventArgs",
@@ -5635,11 +5601,25 @@
       "_origin": "ast"
     },
     {
+      "id": "relayclient_models_relayclient_fileattachment_filepath",
+      "label": "FilePath",
+      "file_type": "code",
+      "source_file": "RelayClient/Models.cs",
+      "source_location": "L26",
+      "metadata": {
+        "namespace": "RelayClient",
+        "scope_chain": [
+          "s2:0"
+        ]
+      },
+      "_origin": "ast"
+    },
+    {
       "id": "relayclient_models_relayclient_chatsession",
       "label": "ChatSession",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L28",
+      "source_location": "L31",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5655,7 +5635,7 @@
       "label": "Id",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L30",
+      "source_location": "L33",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5669,7 +5649,7 @@
       "label": "Title",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L31",
+      "source_location": "L34",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5683,7 +5663,7 @@
       "label": "IsPinned",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L32",
+      "source_location": "L35",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5697,7 +5677,7 @@
       "label": "CreatedAt",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L33",
+      "source_location": "L36",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5711,7 +5691,7 @@
       "label": "UpdatedAt",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L34",
+      "source_location": "L37",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5725,7 +5705,7 @@
       "label": "Model",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L35",
+      "source_location": "L38",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5739,7 +5719,7 @@
       "label": "ModelId",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L36",
+      "source_location": "L39",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5753,7 +5733,7 @@
       "label": "Effort",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L37",
+      "source_location": "L40",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5767,7 +5747,7 @@
       "label": "MaxTokens",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L38",
+      "source_location": "L41",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5781,7 +5761,7 @@
       "label": "Messages",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L39",
+      "source_location": "L42",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5795,7 +5775,7 @@
       "label": "Subtitle",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L42",
+      "source_location": "L45",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5809,7 +5789,7 @@
       "label": "PinMark",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L43",
+      "source_location": "L46",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5823,7 +5803,7 @@
       "label": "PinMenuText",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L44",
+      "source_location": "L47",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5837,7 +5817,7 @@
       "label": "RelayMessage",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L49",
+      "source_location": "L52",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5853,7 +5833,7 @@
       "label": "Role",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L51",
+      "source_location": "L54",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5867,7 +5847,7 @@
       "label": "Content",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L52",
+      "source_location": "L55",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5881,7 +5861,7 @@
       "label": "Model",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L53",
+      "source_location": "L56",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5895,7 +5875,7 @@
       "label": "Images",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L54",
+      "source_location": "L57",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5909,7 +5889,7 @@
       "label": "Files",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L55",
+      "source_location": "L58",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5923,7 +5903,7 @@
       "label": "RelayRequest",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L58",
+      "source_location": "L61",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5939,7 +5919,7 @@
       "label": "ImageData",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L60",
+      "source_location": "L63",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5961,7 +5941,7 @@
       "label": "AllowFallback",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L61",
+      "source_location": "L64",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5975,7 +5955,7 @@
       "label": "AppContext",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L62",
+      "source_location": "L65",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -5989,7 +5969,7 @@
       "label": "Id",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L65",
+      "source_location": "L68",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6003,7 +5983,7 @@
       "label": "RequestId",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L66",
+      "source_location": "L69",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6017,7 +5997,7 @@
       "label": "Provider",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L67",
+      "source_location": "L70",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6031,7 +6011,7 @@
       "label": "Model",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L68",
+      "source_location": "L71",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6045,7 +6025,7 @@
       "label": "Effort",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L69",
+      "source_location": "L72",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6059,7 +6039,7 @@
       "label": "MaxTokens",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L70",
+      "source_location": "L73",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6073,7 +6053,7 @@
       "label": "Prompt",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L71",
+      "source_location": "L74",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6084,7 +6064,7 @@
             "callee": "LastOrDefault",
             "receiver_type": "List",
             "lang": "csharp",
-            "line": "L71",
+            "line": "L74",
             "file": "RelayClient/Models.cs"
           }
         ]
@@ -6096,7 +6076,7 @@
       "label": "Timestamp",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L72",
+      "source_location": "L75",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6107,7 +6087,7 @@
             "callee": "FromUnixTimeMilliseconds",
             "receiver_type": "DateTimeOffset",
             "lang": "csharp",
-            "line": "L72",
+            "line": "L75",
             "file": "RelayClient/Models.cs"
           }
         ]
@@ -6119,7 +6099,7 @@
       "label": "ConversationId",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L73",
+      "source_location": "L76",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6133,7 +6113,7 @@
       "label": "SessionId",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L75",
+      "source_location": "L78",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6147,7 +6127,7 @@
       "label": "Messages",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L76",
+      "source_location": "L79",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6161,7 +6141,7 @@
       "label": "Images",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L77",
+      "source_location": "L80",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6175,7 +6155,7 @@
       "label": "Created",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L78",
+      "source_location": "L81",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6189,7 +6169,7 @@
       "label": "EngineNames",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L81",
+      "source_location": "L84",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6205,7 +6185,7 @@
       "label": ".Label()",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L83",
+      "source_location": "L86",
       "metadata": {
         "arity": 1,
         "signature": "string?",
@@ -6222,7 +6202,7 @@
       "label": "RelayUsage",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L91",
+      "source_location": "L94",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6238,7 +6218,7 @@
       "label": "TotalTokens",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L93",
+      "source_location": "L96",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6252,7 +6232,7 @@
       "label": "InputTokens",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L94",
+      "source_location": "L97",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6266,7 +6246,7 @@
       "label": "OutputTokens",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L95",
+      "source_location": "L98",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6280,7 +6260,7 @@
       "label": "CostUsd",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L96",
+      "source_location": "L99",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6294,7 +6274,7 @@
       "label": "RelayResponse",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L99",
+      "source_location": "L102",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6310,7 +6290,7 @@
       "label": "Id",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L101",
+      "source_location": "L104",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6324,7 +6304,7 @@
       "label": "Model",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L102",
+      "source_location": "L105",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6338,7 +6318,7 @@
       "label": "Status",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L103",
+      "source_location": "L106",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6352,7 +6332,7 @@
       "label": "Text",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L104",
+      "source_location": "L107",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6366,7 +6346,7 @@
       "label": "Error",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L105",
+      "source_location": "L108",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6380,7 +6360,7 @@
       "label": "EngineStatus",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L106",
+      "source_location": "L109",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6394,7 +6374,7 @@
       "label": "Usage",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L107",
+      "source_location": "L110",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6408,7 +6388,7 @@
       "label": "DurationMs",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L108",
+      "source_location": "L111",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6422,7 +6402,7 @@
       "label": "ProcessStatus",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L111",
+      "source_location": "L114",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6438,7 +6418,7 @@
       "label": "ClaudeActive",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L113",
+      "source_location": "L116",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6452,7 +6432,7 @@
       "label": "CodexActive",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L114",
+      "source_location": "L117",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6466,7 +6446,7 @@
       "label": "ClaudeJobs",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L115",
+      "source_location": "L118",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6480,7 +6460,7 @@
       "label": "CodexJobs",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L116",
+      "source_location": "L119",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6494,7 +6474,7 @@
       "label": "CheckOk",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L117",
+      "source_location": "L120",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6508,7 +6488,7 @@
       "label": "Heartbeat",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L120",
+      "source_location": "L123",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6524,7 +6504,7 @@
       "label": "Status",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L122",
+      "source_location": "L125",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6538,7 +6518,7 @@
       "label": "Timestamp",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L123",
+      "source_location": "L126",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6552,7 +6532,7 @@
       "label": "Processes",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L124",
+      "source_location": "L127",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6566,7 +6546,7 @@
       "label": "IsProcessing",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L125",
+      "source_location": "L128",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6580,7 +6560,7 @@
       "label": "Encrypted",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L126",
+      "source_location": "L129",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6594,7 +6574,7 @@
       "label": "KeyId",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L127",
+      "source_location": "L130",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6608,7 +6588,7 @@
       "label": "Diagnostics",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L128",
+      "source_location": "L131",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6622,7 +6602,7 @@
       "label": "EngineDiagnostic",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L131",
+      "source_location": "L134",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6638,7 +6618,7 @@
       "label": "Ok",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L133",
+      "source_location": "L136",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6652,7 +6632,7 @@
       "label": "Message",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L134",
+      "source_location": "L137",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6666,7 +6646,7 @@
       "label": "ServerDiagnostics",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L137",
+      "source_location": "L140",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6682,7 +6662,7 @@
       "label": "Claude",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L139",
+      "source_location": "L142",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6696,7 +6676,7 @@
       "label": "Codex",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L140",
+      "source_location": "L143",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6710,7 +6690,7 @@
       "label": "EngineUsage",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L143",
+      "source_location": "L146",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6726,7 +6706,7 @@
       "label": "UsageToday",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L145",
+      "source_location": "L148",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6740,7 +6720,7 @@
       "label": "Status",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L146",
+      "source_location": "L149",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6754,7 +6734,7 @@
       "label": "Requests",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L147",
+      "source_location": "L150",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6768,7 +6748,7 @@
       "label": "Errors",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L148",
+      "source_location": "L151",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6782,7 +6762,7 @@
       "label": "InputTokens",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L149",
+      "source_location": "L152",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6796,7 +6776,7 @@
       "label": "OutputTokens",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L150",
+      "source_location": "L153",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6810,7 +6790,7 @@
       "label": "CostUsd",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L151",
+      "source_location": "L154",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6824,7 +6804,7 @@
       "label": "LastUsed",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L152",
+      "source_location": "L155",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6838,7 +6818,7 @@
       "label": "LastError",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L153",
+      "source_location": "L156",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6852,7 +6832,7 @@
       "label": "CliFound",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L154",
+      "source_location": "L157",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6866,7 +6846,7 @@
       "label": "UsageFile",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L157",
+      "source_location": "L160",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6882,7 +6862,7 @@
       "label": "Date",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L159",
+      "source_location": "L162",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6896,7 +6876,7 @@
       "label": "Claude",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L160",
+      "source_location": "L163",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -6910,7 +6890,7 @@
       "label": "Codex",
       "file_type": "code",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L161",
+      "source_location": "L164",
       "metadata": {
         "namespace": "RelayClient",
         "scope_chain": [
@@ -7695,35 +7675,35 @@
             "callee": "Combine",
             "receiver_type": "Path",
             "lang": "csharp",
-            "line": "L50",
+            "line": "L51",
             "file": "RelayClient/Services/AppSettings.cs"
           },
           {
             "callee": "Exists",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L54",
+            "line": "L55",
             "file": "RelayClient/Services/AppSettings.cs"
           },
           {
             "callee": "Parse",
             "receiver_type": "JsonNode",
             "lang": "csharp",
-            "line": "L54",
+            "line": "L55",
             "file": "RelayClient/Services/AppSettings.cs"
           },
           {
             "callee": "ReadAllText",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L54",
+            "line": "L55",
             "file": "RelayClient/Services/AppSettings.cs"
           },
           {
             "callee": "Deserialize",
             "receiver_type": "JsonSerializer",
             "lang": "csharp",
-            "line": "L65",
+            "line": "L66",
             "file": "RelayClient/Services/AppSettings.cs"
           }
         ]
@@ -7736,7 +7716,7 @@
       "label": ".Save()",
       "file_type": "code",
       "source_file": "RelayClient/Services/AppSettings.cs",
-      "source_location": "L72",
+      "source_location": "L73",
       "metadata": {
         "arity": 0,
         "signature": "",
@@ -7749,42 +7729,42 @@
             "callee": "SerializeToNode",
             "receiver_type": "JsonSerializer",
             "lang": "csharp",
-            "line": "L75",
+            "line": "L76",
             "file": "RelayClient/Services/AppSettings.cs"
           },
           {
             "callee": "CreateDirectory",
             "receiver_type": "Directory",
             "lang": "csharp",
-            "line": "L76",
+            "line": "L77",
             "file": "RelayClient/Services/AppSettings.cs"
           },
           {
             "callee": "WriteAllText",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L80",
+            "line": "L81",
             "file": "RelayClient/Services/AppSettings.cs"
           },
           {
             "callee": "Move",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L81",
+            "line": "L82",
             "file": "RelayClient/Services/AppSettings.cs"
           },
           {
             "callee": "Exists",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L83",
+            "line": "L84",
             "file": "RelayClient/Services/AppSettings.cs"
           },
           {
             "callee": "Delete",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L83",
+            "line": "L84",
             "file": "RelayClient/Services/AppSettings.cs"
           }
         ]
@@ -7821,32 +7801,6 @@
       "label": ".IsText()",
       "file_type": "code",
       "source_file": "RelayClient/Services/AttachmentReader.cs",
-      "source_location": "L16",
-      "metadata": {
-        "arity": 1,
-        "signature": "string",
-        "namespace": "RelayClient.Services",
-        "scope_chain": [
-          "s4:0"
-        ],
-        "unresolved_calls": [
-          {
-            "callee": "GetExtension",
-            "receiver_type": "Path",
-            "lang": "csharp",
-            "line": "L16",
-            "file": "RelayClient/Services/AttachmentReader.cs"
-          }
-        ]
-      },
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "relayclient_services_attachmentreader_relayclient_services_attachmentreader_isimage",
-      "label": ".IsImage()",
-      "file_type": "code",
-      "source_file": "RelayClient/Services/AttachmentReader.cs",
       "source_location": "L17",
       "metadata": {
         "arity": 1,
@@ -7869,11 +7823,37 @@
       "_origin": "ast"
     },
     {
+      "id": "relayclient_services_attachmentreader_relayclient_services_attachmentreader_isimage",
+      "label": ".IsImage()",
+      "file_type": "code",
+      "source_file": "RelayClient/Services/AttachmentReader.cs",
+      "source_location": "L18",
+      "metadata": {
+        "arity": 1,
+        "signature": "string",
+        "namespace": "RelayClient.Services",
+        "scope_chain": [
+          "s4:0"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "GetExtension",
+            "receiver_type": "Path",
+            "lang": "csharp",
+            "line": "L18",
+            "file": "RelayClient/Services/AttachmentReader.cs"
+          }
+        ]
+      },
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
       "id": "relayclient_services_attachmentreader_relayclient_services_attachmentreader_readfile",
       "label": ".ReadFile()",
       "file_type": "code",
       "source_file": "RelayClient/Services/AttachmentReader.cs",
-      "source_location": "L19",
+      "source_location": "L20",
       "metadata": {
         "arity": 1,
         "signature": "string",
@@ -7916,10 +7896,17 @@
         ],
         "unresolved_calls": [
           {
-            "callee": "ReadAllBytes",
+            "callee": "ReadAllText",
             "receiver_type": "File",
             "lang": "csharp",
             "line": "L44",
+            "file": "RelayClient/Services/AttachmentReader.cs"
+          },
+          {
+            "callee": "ReadAllBytes",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L45",
             "file": "RelayClient/Services/AttachmentReader.cs"
           }
         ]
@@ -9111,6 +9098,123 @@
       "_origin": "ast"
     },
     {
+      "id": "relayclient_services_hotkeymanager",
+      "label": "HotkeyManager.cs",
+      "file_type": "code",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager",
+      "label": "HotkeyManager",
+      "file_type": "code",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L7",
+      "metadata": {
+        "namespace": "RelayClient.Services",
+        "scope_chain": [
+          "s4:0"
+        ]
+      },
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "idisposable",
+      "label": "IDisposable",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast"
+    },
+    {
+      "id": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_register",
+      "label": ".Register()",
+      "file_type": "code",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L11",
+      "metadata": {
+        "arity": 3,
+        "signature": "Window,string[],Action[]",
+        "namespace": "RelayClient.Services",
+        "scope_chain": [
+          "s4:0"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Add",
+            "receiver_type": "List",
+            "lang": "csharp",
+            "line": "L21",
+            "file": "RelayClient/Services/HotkeyManager.cs"
+          }
+        ]
+      },
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_dispose",
+      "label": ".Dispose()",
+      "file_type": "code",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L27",
+      "metadata": {
+        "arity": 0,
+        "signature": "",
+        "namespace": "RelayClient.Services",
+        "scope_chain": [
+          "s4:0"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "Clear",
+            "receiver_type": "List",
+            "lang": "csharp",
+            "line": "L30",
+            "file": "RelayClient/Services/HotkeyManager.cs"
+          }
+        ]
+      },
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_tryparse",
+      "label": ".TryParse()",
+      "file_type": "code",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L33",
+      "metadata": {
+        "arity": 3,
+        "signature": "string,out uint,out uint",
+        "namespace": "RelayClient.Services",
+        "scope_chain": [
+          "s4:0"
+        ],
+        "unresolved_calls": [
+          {
+            "callee": "TryParse",
+            "receiver_type": "Enum",
+            "lang": "csharp",
+            "line": "L46",
+            "file": "RelayClient/Services/HotkeyManager.cs"
+          },
+          {
+            "callee": "VirtualKeyFromKey",
+            "receiver_type": "KeyInterop",
+            "lang": "csharp",
+            "line": "L47",
+            "file": "RelayClient/Services/HotkeyManager.cs"
+          }
+        ]
+      },
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
       "id": "relayclient_services_linediff",
       "label": "LineDiff.cs",
       "file_type": "code",
@@ -9452,35 +9556,35 @@
             "callee": "Combine",
             "receiver_type": "Path",
             "lang": "csharp",
-            "line": "L95",
+            "line": "L96",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "Exists",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L96",
+            "line": "L97",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "ReadAllBytes",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L97",
+            "line": "L98",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "WriteAllBytes",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L100",
+            "line": "L101",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "Move",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L101",
+            "line": "L102",
             "file": "RelayClient/Services/Relay.cs"
           }
         ]
@@ -9493,7 +9597,7 @@
       "label": ".ReadResponse()",
       "file_type": "code",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L107",
+      "source_location": "L108",
       "metadata": {
         "arity": 2,
         "signature": "string,string",
@@ -9506,14 +9610,14 @@
             "callee": "ReadAllText",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L111",
+            "line": "L112",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "Deserialize",
             "receiver_type": "JsonSerializer",
             "lang": "csharp",
-            "line": "L119",
+            "line": "L120",
             "file": "RelayClient/Services/Relay.cs"
           }
         ]
@@ -9526,7 +9630,7 @@
       "label": "StreamTail",
       "file_type": "code",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L131",
+      "source_location": "L132",
       "metadata": {
         "is_nested_type": true,
         "namespace": "RelayClient.Services",
@@ -9543,7 +9647,7 @@
       "label": ".StreamTail()",
       "file_type": "code",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L131",
+      "source_location": "L132",
       "metadata": {
         "arity": 2,
         "signature": "string,string",
@@ -9560,7 +9664,7 @@
       "label": "FilePath",
       "file_type": "code",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L137",
+      "source_location": "L138",
       "metadata": {
         "namespace": "RelayClient.Services",
         "scope_chain": [
@@ -9574,7 +9678,7 @@
       "label": ".ReadNew()",
       "file_type": "code",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L139",
+      "source_location": "L140",
       "metadata": {
         "arity": 0,
         "signature": "",
@@ -9587,49 +9691,49 @@
             "callee": "Exists",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L145",
+            "line": "L146",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "Min",
             "receiver_type": "Math",
             "lang": "csharp",
-            "line": "L149",
+            "line": "L150",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "ReadAtLeast",
             "receiver_type": "FileStream",
             "lang": "csharp",
-            "line": "L150",
+            "line": "L151",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "LastIndexOf",
             "receiver_type": "Array",
             "lang": "csharp",
-            "line": "L152",
+            "line": "L153",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "Parse",
             "receiver_type": "JsonDocument",
             "lang": "csharp",
-            "line": "L157",
+            "line": "L158",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "Append",
             "receiver_type": "StringBuilder",
             "lang": "csharp",
-            "line": "L159",
+            "line": "L160",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "ToString",
             "receiver_type": "StringBuilder",
             "lang": "csharp",
-            "line": "L172",
+            "line": "L173",
             "file": "RelayClient/Services/Relay.cs"
           }
         ]
@@ -9642,7 +9746,7 @@
       "label": ".TryDelete()",
       "file_type": "code",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L176",
+      "source_location": "L177",
       "metadata": {
         "arity": 1,
         "signature": "string",
@@ -9655,7 +9759,7 @@
             "callee": "Delete",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L178",
+            "line": "L179",
             "file": "RelayClient/Services/Relay.cs"
           }
         ]
@@ -9668,7 +9772,7 @@
       "label": ".Failed()",
       "file_type": "code",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L182",
+      "source_location": "L183",
       "metadata": {
         "arity": 3,
         "min_arity": 2,
@@ -9686,7 +9790,7 @@
       "label": ".Complete()",
       "file_type": "code",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L186",
+      "source_location": "L187",
       "metadata": {
         "arity": 2,
         "signature": "RelayResponse,RelayRequest",
@@ -9703,7 +9807,7 @@
       "label": ".SaveImage()",
       "file_type": "code",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L200",
+      "source_location": "L201",
       "metadata": {
         "arity": 1,
         "signature": "BitmapSource",
@@ -9716,42 +9820,42 @@
             "callee": "CreateDirectory",
             "receiver_type": "Directory",
             "lang": "csharp",
-            "line": "L203",
+            "line": "L204",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "Create",
             "receiver_type": "BitmapFrame",
             "lang": "csharp",
-            "line": "L206",
+            "line": "L207",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "Combine",
             "receiver_type": "Path",
             "lang": "csharp",
-            "line": "L207",
+            "line": "L208",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "Create",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L208",
+            "line": "L209",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "Save",
             "receiver_type": "PngBitmapEncoder",
             "lang": "csharp",
-            "line": "L208",
+            "line": "L209",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "Move",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L209",
+            "line": "L210",
             "file": "RelayClient/Services/Relay.cs"
           }
         ]
@@ -9764,7 +9868,7 @@
       "label": ".ImportImageFile()",
       "file_type": "code",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L213",
+      "source_location": "L214",
       "metadata": {
         "arity": 1,
         "signature": "string",
@@ -9774,12 +9878,85 @@
         ],
         "unresolved_calls": [
           {
+            "callee": "GetExtension",
+            "receiver_type": "Path",
+            "lang": "csharp",
+            "line": "L216",
+            "file": "RelayClient/Services/Relay.cs"
+          },
+          {
+            "callee": "CreateDirectory",
+            "receiver_type": "Directory",
+            "lang": "csharp",
+            "line": "L219",
+            "file": "RelayClient/Services/Relay.cs"
+          },
+          {
+            "callee": "Combine",
+            "receiver_type": "Path",
+            "lang": "csharp",
+            "line": "L221",
+            "file": "RelayClient/Services/Relay.cs"
+          },
+          {
+            "callee": "OpenRead",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L225",
+            "file": "RelayClient/Services/Relay.cs"
+          },
+          {
+            "callee": "Create",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L232",
+            "file": "RelayClient/Services/Relay.cs"
+          },
+          {
+            "callee": "Move",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L235",
+            "file": "RelayClient/Services/Relay.cs"
+          },
+          {
+            "callee": "Exists",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L238",
+            "file": "RelayClient/Services/Relay.cs"
+          },
+          {
+            "callee": "Delete",
+            "receiver_type": "File",
+            "lang": "csharp",
+            "line": "L238",
+            "file": "RelayClient/Services/Relay.cs"
+          },
+          {
             "callee": "Create",
             "receiver_type": "BitmapDecoder",
             "lang": "csharp",
-            "line": "L215",
+            "line": "L240",
             "file": "RelayClient/Services/Relay.cs"
           }
+        ]
+      },
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "relayclient_services_relay_relayclient_services_relay_isrelayimage",
+      "label": ".IsRelayImage()",
+      "file_type": "code",
+      "source_file": "RelayClient/Services/Relay.cs",
+      "source_location": "L244",
+      "metadata": {
+        "arity": 1,
+        "signature": "string",
+        "namespace": "RelayClient.Services",
+        "scope_chain": [
+          "s6:0"
         ]
       },
       "_callable": true,
@@ -9790,7 +9967,7 @@
       "label": ".ImagePath()",
       "file_type": "code",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L219",
+      "source_location": "L247",
       "metadata": {
         "arity": 1,
         "signature": "string",
@@ -9803,14 +9980,14 @@
             "callee": "Combine",
             "receiver_type": "Path",
             "lang": "csharp",
-            "line": "L221",
+            "line": "L249",
             "file": "RelayClient/Services/Relay.cs"
           },
           {
             "callee": "Exists",
             "receiver_type": "File",
             "lang": "csharp",
-            "line": "L222",
+            "line": "L250",
             "file": "RelayClient/Services/Relay.cs"
           }
         ]
@@ -12590,10 +12767,10 @@
       "label": ".AddHotkey()",
       "file_type": "code",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L49",
+      "source_location": "L50",
       "metadata": {
-        "arity": 2,
-        "signature": "string,int",
+        "arity": 3,
+        "signature": "Panel,string,int",
         "namespace": "RelayClient",
         "scope_chain": [
           "s5:0"
@@ -12603,14 +12780,14 @@
             "callee": "SetDock",
             "receiver_type": "DockPanel",
             "lang": "csharp",
-            "line": "L59",
+            "line": "L60",
             "file": "RelayClient/Windows/SettingsWindow.xaml.cs"
           },
           {
             "callee": "Add",
             "receiver_type": "List",
             "lang": "csharp",
-            "line": "L64",
+            "line": "L65",
             "file": "RelayClient/Windows/SettingsWindow.xaml.cs"
           }
         ]
@@ -12619,11 +12796,36 @@
       "_origin": "ast"
     },
     {
+      "id": "panel",
+      "label": "Panel",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast"
+    },
+    {
       "id": "relayclient_windows_settingswindow_xaml_relayclient_settingswindow_refreshkeys",
       "label": ".RefreshKeys()",
       "file_type": "code",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L69",
+      "source_location": "L70",
+      "metadata": {
+        "arity": 0,
+        "signature": "",
+        "namespace": "RelayClient",
+        "scope_chain": [
+          "s5:0"
+        ]
+      },
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "relayclient_windows_settingswindow_xaml_relayclient_settingswindow_refreshclipboardcapture",
+      "label": ".RefreshClipboardCapture()",
+      "file_type": "code",
+      "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
+      "source_location": "L76",
       "metadata": {
         "arity": 0,
         "signature": "",
@@ -12640,7 +12842,7 @@
       "label": ".CaptureKey()",
       "file_type": "code",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L75",
+      "source_location": "L84",
       "metadata": {
         "arity": 2,
         "signature": "object,KeyEventArgs",
@@ -12653,14 +12855,14 @@
             "callee": "Add",
             "receiver_type": "List",
             "lang": "csharp",
-            "line": "L85",
+            "line": "L94",
             "file": "RelayClient/Windows/SettingsWindow.xaml.cs"
           },
           {
             "callee": "ToString",
             "receiver_type": "Key",
             "lang": "csharp",
-            "line": "L88",
+            "line": "L97",
             "file": "RelayClient/Windows/SettingsWindow.xaml.cs"
           }
         ]
@@ -12673,7 +12875,7 @@
       "label": ".FinishCapture()",
       "file_type": "code",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L92",
+      "source_location": "L101",
       "metadata": {
         "arity": 1,
         "signature": "string?",
@@ -12690,7 +12892,7 @@
       "label": ".OptionsChanged()",
       "file_type": "code",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L103",
+      "source_location": "L112",
       "metadata": {
         "arity": 2,
         "signature": "object,RoutedEventArgs",
@@ -12703,7 +12905,7 @@
             "callee": "Max",
             "receiver_type": "Math",
             "lang": "csharp",
-            "line": "L109",
+            "line": "L118",
             "file": "RelayClient/Windows/SettingsWindow.xaml.cs"
           }
         ]
@@ -12716,7 +12918,7 @@
       "label": ".Save()",
       "file_type": "code",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L123",
+      "source_location": "L132",
       "metadata": {
         "arity": 0,
         "signature": "",
@@ -12733,7 +12935,7 @@
       "label": ".DoneClick()",
       "file_type": "code",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L130",
+      "source_location": "L139",
       "metadata": {
         "arity": 2,
         "signature": "object,RoutedEventArgs",
@@ -20890,7 +21092,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "HomeServer/lib/basic.js",
-      "source_location": "L51",
+      "source_location": "L52",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -20902,7 +21104,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "HomeServer/lib/basic.js",
-      "source_location": "L51",
+      "source_location": "L52",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -21761,7 +21963,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/lib/prompt.js",
-      "source_location": "L35",
+      "source_location": "L38",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -21771,7 +21973,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/lib/prompt.js",
-      "source_location": "L64",
+      "source_location": "L67",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -21782,7 +21984,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/lib/prompt.js",
-      "source_location": "L46",
+      "source_location": "L49",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -21793,7 +21995,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/lib/prompt.js",
-      "source_location": "L53",
+      "source_location": "L56",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -21805,7 +22007,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "HomeServer/lib/prompt.js",
-      "source_location": "L70",
+      "source_location": "L73",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -21817,7 +22019,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "HomeServer/lib/prompt.js",
-      "source_location": "L70",
+      "source_location": "L73",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -22838,7 +23040,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L224",
+      "source_location": "L227",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -22848,7 +23050,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L230",
+      "source_location": "L233",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -22858,7 +23060,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L240",
+      "source_location": "L243",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -22868,7 +23070,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L254",
+      "source_location": "L257",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -22878,7 +23080,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L323",
+      "source_location": "L326",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -22888,7 +23090,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L330",
+      "source_location": "L333",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -22898,7 +23100,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L337",
+      "source_location": "L340",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -22908,7 +23110,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L374",
+      "source_location": "L377",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -22918,7 +23120,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L382",
+      "source_location": "L385",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -22928,7 +23130,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L439",
+      "source_location": "L442",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -22938,7 +23140,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L477",
+      "source_location": "L480",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -22948,7 +23150,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L478",
+      "source_location": "L481",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -22958,7 +23160,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L480",
+      "source_location": "L483",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -22968,7 +23170,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L494",
+      "source_location": "L497",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -22978,7 +23180,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L505",
+      "source_location": "L508",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -22988,7 +23190,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L526",
+      "source_location": "L529",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23055,7 +23257,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L218",
+      "source_location": "L221",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23066,7 +23268,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L233",
+      "source_location": "L236",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23077,7 +23279,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L244",
+      "source_location": "L247",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23088,7 +23290,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L251",
+      "source_location": "L254",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23099,7 +23301,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L258",
+      "source_location": "L261",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23110,7 +23312,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L262",
+      "source_location": "L265",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23121,7 +23323,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L270",
+      "source_location": "L273",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23132,7 +23334,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L274",
+      "source_location": "L277",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23143,7 +23345,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L281",
+      "source_location": "L284",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23154,7 +23356,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L304",
+      "source_location": "L307",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23165,7 +23367,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L313",
+      "source_location": "L316",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23176,7 +23378,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L317",
+      "source_location": "L320",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23187,7 +23389,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L326",
+      "source_location": "L329",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23198,7 +23400,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L332",
+      "source_location": "L335",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23209,7 +23411,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L349",
+      "source_location": "L352",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23220,7 +23422,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L356",
+      "source_location": "L359",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23231,7 +23433,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L361",
+      "source_location": "L364",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23242,7 +23444,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L378",
+      "source_location": "L381",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23253,7 +23455,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L379",
+      "source_location": "L382",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23264,7 +23466,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L385",
+      "source_location": "L388",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23275,7 +23477,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L387",
+      "source_location": "L390",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23286,7 +23488,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L425",
+      "source_location": "L428",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23297,7 +23499,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L436",
+      "source_location": "L439",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23308,7 +23510,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L444",
+      "source_location": "L447",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23319,7 +23521,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L449",
+      "source_location": "L452",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23330,7 +23532,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L485",
+      "source_location": "L488",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23341,7 +23543,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L491",
+      "source_location": "L494",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23352,7 +23554,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L507",
+      "source_location": "L510",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23363,7 +23565,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L518",
+      "source_location": "L521",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23374,7 +23576,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "HomeServer/server.js",
-      "source_location": "L522",
+      "source_location": "L525",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23386,7 +23588,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "HomeServer/server.js",
-      "source_location": "L533",
+      "source_location": "L536",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23398,7 +23600,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "HomeServer/server.js",
-      "source_location": "L548",
+      "source_location": "L551",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23410,7 +23612,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "HomeServer/server.js",
-      "source_location": "L549",
+      "source_location": "L552",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -23422,7 +23624,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "HomeServer/server.js",
-      "source_location": "L550",
+      "source_location": "L553",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -25964,7 +26166,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Attachments.cs",
-      "source_location": "L138",
+      "source_location": "L148",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -25974,7 +26176,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Attachments.cs",
-      "source_location": "L138",
+      "source_location": "L148",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -25988,7 +26190,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Attachments.cs",
-      "source_location": "L147",
+      "source_location": "L157",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -25998,7 +26200,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Attachments.cs",
-      "source_location": "L147",
+      "source_location": "L157",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -26012,7 +26214,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Attachments.cs",
-      "source_location": "L147",
+      "source_location": "L157",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -26026,7 +26228,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Attachments.cs",
-      "source_location": "L177",
+      "source_location": "L187",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -26125,7 +26327,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Attachments.cs",
-      "source_location": "L124",
+      "source_location": "L134",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -26136,7 +26338,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Attachments.cs",
-      "source_location": "L142",
+      "source_location": "L152",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27378,7 +27580,7 @@
     },
     {
       "source": "relayclient_mainwindow_attachments_relayclient_mainwindow",
-      "target": "list",
+      "target": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager",
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
@@ -27386,21 +27588,21 @@
       "weight": 1.0,
       "context": "field",
       "metadata": {
-        "ref_token": "List"
+        "ref_token": "HotkeyManager"
       },
       "_origin": "ast"
     },
     {
       "source": "relayclient_mainwindow_attachments_relayclient_mainwindow",
-      "target": "relayclient_services_globalhotkey_relayclient_services_globalhotkey",
+      "target": "relayclient_windows_settingswindow_xaml_relayclient_settingswindow",
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0,
-      "context": "generic_arg",
+      "context": "field",
       "metadata": {
-        "ref_token": "GlobalHotkey"
+        "ref_token": "SettingsWindow"
       },
       "_origin": "ast"
     },
@@ -27410,7 +27612,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L14",
+      "source_location": "L15",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27420,7 +27622,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L20",
+      "source_location": "L21",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27430,17 +27632,17 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L37",
+      "source_location": "L24",
       "weight": 1.0,
       "_origin": "ast"
     },
     {
       "source": "relayclient_mainwindow_attachments_relayclient_mainwindow",
-      "target": "relayclient_mainwindow_workspace_relayclient_mainwindow_tryparseshortcut",
+      "target": "relayclient_mainwindow_workspace_relayclient_mainwindow_toggleclipboardcapture",
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L43",
+      "source_location": "L26",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27450,7 +27652,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L62",
+      "source_location": "L35",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27460,7 +27662,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L62",
+      "source_location": "L35",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -27474,7 +27676,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L68",
+      "source_location": "L42",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27484,7 +27686,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L79",
+      "source_location": "L53",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27494,7 +27696,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L79",
+      "source_location": "L53",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -27508,7 +27710,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L104",
+      "source_location": "L78",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -27522,7 +27724,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L105",
+      "source_location": "L79",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -27536,7 +27738,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L105",
+      "source_location": "L79",
       "weight": 1.0,
       "context": "generic_arg",
       "metadata": {
@@ -27550,7 +27752,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L106",
+      "source_location": "L80",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -27564,7 +27766,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L108",
+      "source_location": "L82",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27574,7 +27776,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L108",
+      "source_location": "L82",
       "weight": 1.0,
       "context": "return_type",
       "metadata": {
@@ -27588,7 +27790,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L158",
+      "source_location": "L132",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27598,7 +27800,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L158",
+      "source_location": "L132",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -27612,7 +27814,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L164",
+      "source_location": "L138",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27622,7 +27824,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L164",
+      "source_location": "L138",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -27636,7 +27838,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L172",
+      "source_location": "L146",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27646,7 +27848,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L172",
+      "source_location": "L146",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -27660,7 +27862,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L175",
+      "source_location": "L149",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27670,7 +27872,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L175",
+      "source_location": "L149",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -27684,7 +27886,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L180",
+      "source_location": "L154",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27694,7 +27896,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L180",
+      "source_location": "L154",
       "weight": 1.0,
       "context": "return_type",
       "metadata": {
@@ -27708,7 +27910,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L183",
+      "source_location": "L157",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27718,7 +27920,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L183",
+      "source_location": "L157",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -27732,7 +27934,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L202",
+      "source_location": "L176",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27742,7 +27944,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L202",
+      "source_location": "L176",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -27756,7 +27958,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L216",
+      "source_location": "L190",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27766,7 +27968,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L216",
+      "source_location": "L190",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -27781,18 +27983,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L16",
-      "weight": 1.0,
-      "_origin": "ast"
-    },
-    {
-      "source": "relayclient_mainwindow_workspace_relayclient_mainwindow_registerhotkeys",
-      "target": "relayclient_mainwindow_workspace_relayclient_mainwindow_disposehotkeys",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L22",
+      "source_location": "L17",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27803,18 +27994,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L24",
-      "weight": 1.0,
-      "_origin": "ast"
-    },
-    {
-      "source": "relayclient_mainwindow_workspace_relayclient_mainwindow_registerhotkeys",
-      "target": "relayclient_mainwindow_workspace_relayclient_mainwindow_tryparseshortcut",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L29",
+      "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27825,7 +28005,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L65",
+      "source_location": "L38",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27836,7 +28016,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L70",
+      "source_location": "L44",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27847,7 +28027,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L83",
+      "source_location": "L57",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27858,7 +28038,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L198",
+      "source_location": "L172",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -27869,7 +28049,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L217",
+      "source_location": "L191",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -30455,12 +30635,23 @@
       "_origin": "ast"
     },
     {
+      "source": "relayclient_models_relayclient_fileattachment",
+      "target": "relayclient_models_relayclient_fileattachment_filepath",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Models.cs",
+      "source_location": "L26",
+      "weight": 1.0,
+      "context": "field",
+      "_origin": "ast"
+    },
+    {
       "source": "relayclient_models",
       "target": "relayclient_models_relayclient_chatsession",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L28",
+      "source_location": "L31",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -30470,7 +30661,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L30",
+      "source_location": "L33",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30481,7 +30672,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L31",
+      "source_location": "L34",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30492,7 +30683,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L32",
+      "source_location": "L35",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30503,7 +30694,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L33",
+      "source_location": "L36",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30514,7 +30705,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L33",
+      "source_location": "L36",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -30528,7 +30719,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L34",
+      "source_location": "L37",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30539,7 +30730,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L34",
+      "source_location": "L37",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -30553,7 +30744,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L35",
+      "source_location": "L38",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30564,7 +30755,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L36",
+      "source_location": "L39",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30575,7 +30766,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L37",
+      "source_location": "L40",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30586,7 +30777,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L38",
+      "source_location": "L41",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30597,7 +30788,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L39",
+      "source_location": "L42",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30608,7 +30799,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L39",
+      "source_location": "L42",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -30622,7 +30813,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L39",
+      "source_location": "L42",
       "weight": 1.0,
       "context": "generic_arg",
       "metadata": {
@@ -30636,7 +30827,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L42",
+      "source_location": "L45",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30647,7 +30838,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L43",
+      "source_location": "L46",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30658,7 +30849,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L44",
+      "source_location": "L47",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30669,7 +30860,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L49",
+      "source_location": "L52",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -30679,7 +30870,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L51",
+      "source_location": "L54",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30690,7 +30881,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L52",
+      "source_location": "L55",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30701,7 +30892,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L53",
+      "source_location": "L56",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30712,7 +30903,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L54",
+      "source_location": "L57",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30723,7 +30914,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L54",
+      "source_location": "L57",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -30737,7 +30928,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L55",
+      "source_location": "L58",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30748,7 +30939,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L55",
+      "source_location": "L58",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -30762,7 +30953,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L55",
+      "source_location": "L58",
       "weight": 1.0,
       "context": "generic_arg",
       "metadata": {
@@ -30776,7 +30967,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L58",
+      "source_location": "L61",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -30786,7 +30977,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L60",
+      "source_location": "L63",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30797,7 +30988,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L60",
+      "source_location": "L63",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -30811,7 +31002,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L61",
+      "source_location": "L64",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30822,7 +31013,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L62",
+      "source_location": "L65",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30833,7 +31024,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L65",
+      "source_location": "L68",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30844,7 +31035,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L66",
+      "source_location": "L69",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30855,7 +31046,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L67",
+      "source_location": "L70",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30866,7 +31057,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L68",
+      "source_location": "L71",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30877,7 +31068,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L69",
+      "source_location": "L72",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30888,7 +31079,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L70",
+      "source_location": "L73",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30899,7 +31090,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L71",
+      "source_location": "L74",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30910,7 +31101,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L72",
+      "source_location": "L75",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30921,7 +31112,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L73",
+      "source_location": "L76",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30932,7 +31123,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L75",
+      "source_location": "L78",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30943,7 +31134,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L76",
+      "source_location": "L79",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30954,7 +31145,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L76",
+      "source_location": "L79",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -30968,7 +31159,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L76",
+      "source_location": "L79",
       "weight": 1.0,
       "context": "generic_arg",
       "metadata": {
@@ -30982,7 +31173,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L77",
+      "source_location": "L80",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -30993,7 +31184,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L77",
+      "source_location": "L80",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -31007,7 +31198,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L78",
+      "source_location": "L81",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31018,7 +31209,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L81",
+      "source_location": "L84",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -31028,7 +31219,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L83",
+      "source_location": "L86",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -31038,7 +31229,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L91",
+      "source_location": "L94",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -31048,7 +31239,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L93",
+      "source_location": "L96",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31059,7 +31250,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L94",
+      "source_location": "L97",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31070,7 +31261,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L95",
+      "source_location": "L98",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31081,7 +31272,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L96",
+      "source_location": "L99",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31092,46 +31283,13 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L99",
+      "source_location": "L102",
       "weight": 1.0,
       "_origin": "ast"
     },
     {
       "source": "relayclient_models_relayclient_relayresponse",
       "target": "relayclient_models_relayclient_relayresponse_id",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "source_file": "RelayClient/Models.cs",
-      "source_location": "L101",
-      "weight": 1.0,
-      "context": "field",
-      "_origin": "ast"
-    },
-    {
-      "source": "relayclient_models_relayclient_relayresponse",
-      "target": "relayclient_models_relayclient_relayresponse_model",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "source_file": "RelayClient/Models.cs",
-      "source_location": "L102",
-      "weight": 1.0,
-      "context": "field",
-      "_origin": "ast"
-    },
-    {
-      "source": "relayclient_models_relayclient_relayresponse",
-      "target": "relayclient_models_relayclient_relayresponse_status",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "source_file": "RelayClient/Models.cs",
-      "source_location": "L103",
-      "weight": 1.0,
-      "context": "field",
-      "_origin": "ast"
-    },
-    {
-      "source": "relayclient_models_relayclient_relayresponse",
-      "target": "relayclient_models_relayclient_relayresponse_text",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
@@ -31142,7 +31300,7 @@
     },
     {
       "source": "relayclient_models_relayclient_relayresponse",
-      "target": "relayclient_models_relayclient_relayresponse_error",
+      "target": "relayclient_models_relayclient_relayresponse_model",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
@@ -31153,7 +31311,7 @@
     },
     {
       "source": "relayclient_models_relayclient_relayresponse",
-      "target": "relayclient_models_relayclient_relayresponse_enginestatus",
+      "target": "relayclient_models_relayclient_relayresponse_status",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
@@ -31164,7 +31322,7 @@
     },
     {
       "source": "relayclient_models_relayclient_relayresponse",
-      "target": "relayclient_models_relayclient_relayresponse_usage",
+      "target": "relayclient_models_relayclient_relayresponse_text",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
@@ -31175,11 +31333,44 @@
     },
     {
       "source": "relayclient_models_relayclient_relayresponse",
+      "target": "relayclient_models_relayclient_relayresponse_error",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Models.cs",
+      "source_location": "L108",
+      "weight": 1.0,
+      "context": "field",
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_models_relayclient_relayresponse",
+      "target": "relayclient_models_relayclient_relayresponse_enginestatus",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Models.cs",
+      "source_location": "L109",
+      "weight": 1.0,
+      "context": "field",
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_models_relayclient_relayresponse",
+      "target": "relayclient_models_relayclient_relayresponse_usage",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Models.cs",
+      "source_location": "L110",
+      "weight": 1.0,
+      "context": "field",
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_models_relayclient_relayresponse",
       "target": "relayclient_models_relayclient_relayusage",
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L107",
+      "source_location": "L110",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -31193,7 +31384,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L108",
+      "source_location": "L111",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31204,46 +31395,13 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L111",
+      "source_location": "L114",
       "weight": 1.0,
       "_origin": "ast"
     },
     {
       "source": "relayclient_models_relayclient_processstatus",
       "target": "relayclient_models_relayclient_processstatus_claudeactive",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "source_file": "RelayClient/Models.cs",
-      "source_location": "L113",
-      "weight": 1.0,
-      "context": "field",
-      "_origin": "ast"
-    },
-    {
-      "source": "relayclient_models_relayclient_processstatus",
-      "target": "relayclient_models_relayclient_processstatus_codexactive",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "source_file": "RelayClient/Models.cs",
-      "source_location": "L114",
-      "weight": 1.0,
-      "context": "field",
-      "_origin": "ast"
-    },
-    {
-      "source": "relayclient_models_relayclient_processstatus",
-      "target": "relayclient_models_relayclient_processstatus_claudejobs",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "source_file": "RelayClient/Models.cs",
-      "source_location": "L115",
-      "weight": 1.0,
-      "context": "field",
-      "_origin": "ast"
-    },
-    {
-      "source": "relayclient_models_relayclient_processstatus",
-      "target": "relayclient_models_relayclient_processstatus_codexjobs",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
@@ -31254,11 +31412,44 @@
     },
     {
       "source": "relayclient_models_relayclient_processstatus",
-      "target": "relayclient_models_relayclient_processstatus_checkok",
+      "target": "relayclient_models_relayclient_processstatus_codexactive",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
       "source_location": "L117",
+      "weight": 1.0,
+      "context": "field",
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_models_relayclient_processstatus",
+      "target": "relayclient_models_relayclient_processstatus_claudejobs",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Models.cs",
+      "source_location": "L118",
+      "weight": 1.0,
+      "context": "field",
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_models_relayclient_processstatus",
+      "target": "relayclient_models_relayclient_processstatus_codexjobs",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Models.cs",
+      "source_location": "L119",
+      "weight": 1.0,
+      "context": "field",
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_models_relayclient_processstatus",
+      "target": "relayclient_models_relayclient_processstatus_checkok",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Models.cs",
+      "source_location": "L120",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31269,7 +31460,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L120",
+      "source_location": "L123",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -31279,7 +31470,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L122",
+      "source_location": "L125",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31290,7 +31481,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L123",
+      "source_location": "L126",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31301,7 +31492,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L124",
+      "source_location": "L127",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31312,7 +31503,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L124",
+      "source_location": "L127",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -31326,7 +31517,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L125",
+      "source_location": "L128",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31337,7 +31528,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L126",
+      "source_location": "L129",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31348,7 +31539,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L127",
+      "source_location": "L130",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31359,7 +31550,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L128",
+      "source_location": "L131",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31370,7 +31561,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L128",
+      "source_location": "L131",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -31384,7 +31575,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L131",
+      "source_location": "L134",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -31394,7 +31585,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L133",
+      "source_location": "L136",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31405,7 +31596,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L134",
+      "source_location": "L137",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31416,7 +31607,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L137",
+      "source_location": "L140",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -31426,7 +31617,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L139",
+      "source_location": "L142",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31437,7 +31628,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L139",
+      "source_location": "L142",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -31451,7 +31642,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L140",
+      "source_location": "L143",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31462,7 +31653,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L140",
+      "source_location": "L143",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -31476,46 +31667,13 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L143",
+      "source_location": "L146",
       "weight": 1.0,
       "_origin": "ast"
     },
     {
       "source": "relayclient_models_relayclient_engineusage",
       "target": "relayclient_models_relayclient_engineusage_usagetoday",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "source_file": "RelayClient/Models.cs",
-      "source_location": "L145",
-      "weight": 1.0,
-      "context": "field",
-      "_origin": "ast"
-    },
-    {
-      "source": "relayclient_models_relayclient_engineusage",
-      "target": "relayclient_models_relayclient_engineusage_status",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "source_file": "RelayClient/Models.cs",
-      "source_location": "L146",
-      "weight": 1.0,
-      "context": "field",
-      "_origin": "ast"
-    },
-    {
-      "source": "relayclient_models_relayclient_engineusage",
-      "target": "relayclient_models_relayclient_engineusage_requests",
-      "relation": "defines",
-      "confidence": "EXTRACTED",
-      "source_file": "RelayClient/Models.cs",
-      "source_location": "L147",
-      "weight": 1.0,
-      "context": "field",
-      "_origin": "ast"
-    },
-    {
-      "source": "relayclient_models_relayclient_engineusage",
-      "target": "relayclient_models_relayclient_engineusage_errors",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
@@ -31526,7 +31684,7 @@
     },
     {
       "source": "relayclient_models_relayclient_engineusage",
-      "target": "relayclient_models_relayclient_engineusage_inputtokens",
+      "target": "relayclient_models_relayclient_engineusage_status",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
@@ -31537,7 +31695,7 @@
     },
     {
       "source": "relayclient_models_relayclient_engineusage",
-      "target": "relayclient_models_relayclient_engineusage_outputtokens",
+      "target": "relayclient_models_relayclient_engineusage_requests",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
@@ -31548,7 +31706,7 @@
     },
     {
       "source": "relayclient_models_relayclient_engineusage",
-      "target": "relayclient_models_relayclient_engineusage_costusd",
+      "target": "relayclient_models_relayclient_engineusage_errors",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
@@ -31559,7 +31717,7 @@
     },
     {
       "source": "relayclient_models_relayclient_engineusage",
-      "target": "relayclient_models_relayclient_engineusage_lastused",
+      "target": "relayclient_models_relayclient_engineusage_inputtokens",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
@@ -31570,7 +31728,7 @@
     },
     {
       "source": "relayclient_models_relayclient_engineusage",
-      "target": "relayclient_models_relayclient_engineusage_lasterror",
+      "target": "relayclient_models_relayclient_engineusage_outputtokens",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
@@ -31581,11 +31739,44 @@
     },
     {
       "source": "relayclient_models_relayclient_engineusage",
-      "target": "relayclient_models_relayclient_engineusage_clifound",
+      "target": "relayclient_models_relayclient_engineusage_costusd",
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
       "source_location": "L154",
+      "weight": 1.0,
+      "context": "field",
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_models_relayclient_engineusage",
+      "target": "relayclient_models_relayclient_engineusage_lastused",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Models.cs",
+      "source_location": "L155",
+      "weight": 1.0,
+      "context": "field",
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_models_relayclient_engineusage",
+      "target": "relayclient_models_relayclient_engineusage_lasterror",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Models.cs",
+      "source_location": "L156",
+      "weight": 1.0,
+      "context": "field",
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_models_relayclient_engineusage",
+      "target": "relayclient_models_relayclient_engineusage_clifound",
+      "relation": "defines",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Models.cs",
+      "source_location": "L157",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31596,7 +31787,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L157",
+      "source_location": "L160",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -31606,7 +31797,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L159",
+      "source_location": "L162",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31617,7 +31808,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L160",
+      "source_location": "L163",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31628,7 +31819,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L160",
+      "source_location": "L163",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -31642,7 +31833,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L161",
+      "source_location": "L164",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -31653,7 +31844,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L161",
+      "source_location": "L164",
       "weight": 1.0,
       "context": "field",
       "metadata": {
@@ -32238,7 +32429,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/AppSettings.cs",
-      "source_location": "L72",
+      "source_location": "L73",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -32274,7 +32465,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/AppSettings.cs",
-      "source_location": "L43",
+      "source_location": "L44",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -32285,7 +32476,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/AppSettings.cs",
-      "source_location": "L74",
+      "source_location": "L75",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -32363,7 +32554,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/AttachmentReader.cs",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -32373,7 +32564,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/AttachmentReader.cs",
-      "source_location": "L17",
+      "source_location": "L18",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -32383,7 +32574,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/AttachmentReader.cs",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -32393,7 +32584,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/AttachmentReader.cs",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0,
       "context": "return_type",
       "metadata": {
@@ -32442,7 +32633,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/AttachmentReader.cs",
-      "source_location": "L26",
+      "source_location": "L24",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -32453,7 +32644,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/AttachmentReader.cs",
-      "source_location": "L26",
+      "source_location": "L24",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -32464,7 +32655,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/AttachmentReader.cs",
-      "source_location": "L44",
+      "source_location": "L45",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -33841,6 +34032,195 @@
       "_origin": "ast"
     },
     {
+      "source": "relayclient_services_hotkeymanager",
+      "target": "system_windows",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L1",
+      "weight": 1.0,
+      "metadata": {
+        "using_kind": "namespace",
+        "target_fqn": "System.Windows",
+        "scope_kind": "file"
+      },
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_hotkeymanager",
+      "target": "system_windows_input",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L2",
+      "weight": 1.0,
+      "metadata": {
+        "using_kind": "namespace",
+        "target_fqn": "System.Windows.Input",
+        "scope_kind": "file"
+      },
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_hotkeymanager",
+      "target": "system_windows_interop",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L3",
+      "weight": 1.0,
+      "metadata": {
+        "using_kind": "namespace",
+        "target_fqn": "System.Windows.Interop",
+        "scope_kind": "file"
+      },
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_hotkeymanager",
+      "target": "csharp_namespace:130caf16b94726a3",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_hotkeymanager",
+      "target": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager",
+      "target": "idisposable",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L7",
+      "weight": 1.0,
+      "metadata": {
+        "ref_token": "IDisposable"
+      },
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager",
+      "target": "list",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L9",
+      "weight": 1.0,
+      "context": "field",
+      "metadata": {
+        "ref_token": "List"
+      },
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager",
+      "target": "relayclient_services_globalhotkey_relayclient_services_globalhotkey",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L9",
+      "weight": 1.0,
+      "context": "generic_arg",
+      "metadata": {
+        "ref_token": "GlobalHotkey"
+      },
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager",
+      "target": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_register",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_register",
+      "target": "window",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L11",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "metadata": {
+        "ref_token": "Window"
+      },
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_register",
+      "target": "action",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L11",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "metadata": {
+        "ref_token": "Action"
+      },
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager",
+      "target": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_dispose",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L27",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager",
+      "target": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_tryparse",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L33",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_register",
+      "target": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_dispose",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L13",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_register",
+      "target": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_tryparse",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L19",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
       "source": "relayclient_services_linediff",
       "target": "csharp_namespace:130caf16b94726a3",
       "relation": "contains",
@@ -34247,7 +34627,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L107",
+      "source_location": "L108",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -34257,7 +34637,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L107",
+      "source_location": "L108",
       "weight": 1.0,
       "context": "return_type",
       "metadata": {
@@ -34271,7 +34651,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L131",
+      "source_location": "L132",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -34281,7 +34661,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L131",
+      "source_location": "L132",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -34291,7 +34671,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L137",
+      "source_location": "L138",
       "weight": 1.0,
       "context": "field",
       "_origin": "ast"
@@ -34302,7 +34682,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L139",
+      "source_location": "L140",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -34312,7 +34692,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L176",
+      "source_location": "L177",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -34322,7 +34702,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L182",
+      "source_location": "L183",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -34332,7 +34712,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L182",
+      "source_location": "L183",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -34346,7 +34726,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L182",
+      "source_location": "L183",
       "weight": 1.0,
       "context": "return_type",
       "metadata": {
@@ -34360,7 +34740,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L186",
+      "source_location": "L187",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -34370,7 +34750,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L186",
+      "source_location": "L187",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -34384,7 +34764,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L186",
+      "source_location": "L187",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -34398,7 +34778,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L186",
+      "source_location": "L187",
       "weight": 1.0,
       "context": "return_type",
       "metadata": {
@@ -34412,7 +34792,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L200",
+      "source_location": "L201",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -34422,7 +34802,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L200",
+      "source_location": "L201",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -34436,7 +34816,17 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L213",
+      "source_location": "L214",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_relay_relayclient_services_relay",
+      "target": "relayclient_services_relay_relayclient_services_relay_isrelayimage",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/Relay.cs",
+      "source_location": "L244",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -34446,7 +34836,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L219",
+      "source_location": "L247",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -34529,6 +34919,17 @@
     },
     {
       "source": "relayclient_services_relay_relayclient_services_relay_write",
+      "target": "relayclient_services_relay_relayclient_services_relay_isrelayimage",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/Relay.cs",
+      "source_location": "L69",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_relay_relayclient_services_relay_write",
       "target": "relayclient_services_relay_relayclient_services_relay_imagepath",
       "relation": "calls",
       "context": "call",
@@ -34540,7 +34941,7 @@
     },
     {
       "source": "relayclient_services_relay_relayclient_services_relay_sendpictures",
-      "target": "relayclient_services_relay_relayclient_services_relay_imagepath",
+      "target": "relayclient_services_relay_relayclient_services_relay_isrelayimage",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -34550,12 +34951,23 @@
       "_origin": "ast"
     },
     {
+      "source": "relayclient_services_relay_relayclient_services_relay_sendpictures",
+      "target": "relayclient_services_relay_relayclient_services_relay_imagepath",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/Relay.cs",
+      "source_location": "L96",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
       "source": "relayclient_services_relay_relayclient_services_relay_readresponse",
       "target": "relayclient_models_relayclient_relayresponse",
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L119",
+      "source_location": "L120",
       "weight": 1.0,
       "context": "generic_arg",
       "metadata": {
@@ -34570,7 +34982,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L193",
+      "source_location": "L194",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -34581,7 +34993,18 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L204",
+      "source_location": "L205",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_relay_relayclient_services_relay_importimagefile",
+      "target": "relayclient_services_relay_relayclient_services_relay_newid",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Services/Relay.cs",
+      "source_location": "L220",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -34592,7 +35015,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L216",
+      "source_location": "L241",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -38318,8 +38741,22 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L49",
+      "source_location": "L50",
       "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_windows_settingswindow_xaml_relayclient_settingswindow_addhotkey",
+      "target": "panel",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
+      "source_location": "L50",
+      "weight": 1.0,
+      "context": "parameter_type",
+      "metadata": {
+        "ref_token": "Panel"
+      },
       "_origin": "ast"
     },
     {
@@ -38328,7 +38765,17 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L69",
+      "source_location": "L70",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_windows_settingswindow_xaml_relayclient_settingswindow",
+      "target": "relayclient_windows_settingswindow_xaml_relayclient_settingswindow_refreshclipboardcapture",
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
+      "source_location": "L76",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -38338,7 +38785,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L75",
+      "source_location": "L84",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -38348,7 +38795,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L75",
+      "source_location": "L84",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -38362,7 +38809,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L92",
+      "source_location": "L101",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -38372,7 +38819,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L103",
+      "source_location": "L112",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -38382,7 +38829,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L103",
+      "source_location": "L112",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -38396,7 +38843,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L123",
+      "source_location": "L132",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -38406,7 +38853,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L130",
+      "source_location": "L139",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -38416,7 +38863,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L130",
+      "source_location": "L139",
       "weight": 1.0,
       "context": "parameter_type",
       "metadata": {
@@ -38442,7 +38889,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L43",
+      "source_location": "L44",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -38453,7 +38900,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L44",
+      "source_location": "L45",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -38464,7 +38911,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L54",
+      "source_location": "L55",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -38475,7 +38922,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L56",
+      "source_location": "L57",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -38486,7 +38933,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L80",
+      "source_location": "L89",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -38497,7 +38944,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L99",
+      "source_location": "L108",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -38508,7 +38955,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L100",
+      "source_location": "L109",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -38519,7 +38966,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L120",
+      "source_location": "L129",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49186,7 +49633,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "HomeServer/server.js",
-      "source_location": "L213",
+      "source_location": "L216",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49198,7 +49645,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "HomeServer/server.js",
-      "source_location": "L236",
+      "source_location": "L239",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49210,7 +49657,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "HomeServer/server.js",
-      "source_location": "L249",
+      "source_location": "L252",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49222,7 +49669,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "HomeServer/server.js",
-      "source_location": "L272",
+      "source_location": "L275",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49234,7 +49681,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "HomeServer/server.js",
-      "source_location": "L272",
+      "source_location": "L275",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49246,7 +49693,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "HomeServer/server.js",
-      "source_location": "L340",
+      "source_location": "L343",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49258,7 +49705,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "HomeServer/server.js",
-      "source_location": "L376",
+      "source_location": "L379",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49270,7 +49717,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "HomeServer/server.js",
-      "source_location": "L393",
+      "source_location": "L396",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49282,7 +49729,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "HomeServer/server.js",
-      "source_location": "L483",
+      "source_location": "L486",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49294,7 +49741,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "HomeServer/server.js",
-      "source_location": "L508",
+      "source_location": "L511",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49306,7 +49753,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "HomeServer/server.js",
-      "source_location": "L509",
+      "source_location": "L512",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49318,7 +49765,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "HomeServer/server.js",
-      "source_location": "L528",
+      "source_location": "L531",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49347,6 +49794,18 @@
       "_origin": "ast"
     },
     {
+      "source": "relayclient_mainwindow_attachments_relayclient_mainwindow_attachimage",
+      "target": "relayclient_mainwindow_xaml_relayclient_mainwindow_res",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "RelayClient/MainWindow.Attachments.cs",
+      "source_location": "L130",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
       "source": "relayclient_mainwindow_attachments_relayclient_mainwindow_attachtext",
       "target": "relayclient_mainwindow_xaml_relayclient_mainwindow_res",
       "relation": "calls",
@@ -49354,7 +49813,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "RelayClient/MainWindow.Attachments.cs",
-      "source_location": "L141",
+      "source_location": "L151",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49366,7 +49825,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "RelayClient/MainWindow.Attachments.cs",
-      "source_location": "L152",
+      "source_location": "L162",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49450,13 +49909,25 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L24",
+      "source_location": "L22",
       "weight": 1.0,
       "_origin": "ast"
     },
     {
-      "source": "relayclient_mainwindow_workspace_relayclient_mainwindow_registerhotkeys",
-      "target": "relayclient_services_globalhotkey_relayclient_services_globalhotkey",
+      "source": "relayclient_mainwindow_workspace_relayclient_mainwindow_toggleclipboardcapture",
+      "target": "relayclient_mainwindow_desktop_relayclient_mainwindow_setclipboardmonitoring",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "RelayClient/MainWindow.Workspace.cs",
+      "source_location": "L28",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_mainwindow_workspace_relayclient_mainwindow_toggleclipboardcapture",
+      "target": "relayclient_mainwindow_desktop_relayclient_mainwindow_persistsettings",
       "relation": "calls",
       "context": "call",
       "confidence": "INFERRED",
@@ -49474,7 +49945,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L64",
+      "source_location": "L37",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49486,7 +49957,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L87",
+      "source_location": "L61",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49498,7 +49969,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L119",
+      "source_location": "L93",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49510,7 +49981,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L217",
+      "source_location": "L191",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -49763,6 +50234,18 @@
       "confidence_score": 0.85,
       "source_file": "RelayClient/MainWindow.xaml.cs",
       "source_location": "L715",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_register",
+      "target": "relayclient_services_globalhotkey_relayclient_services_globalhotkey",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -50074,7 +50557,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "HomeServer/server.js",
-      "source_location": "L290",
+      "source_location": "L293",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -50086,7 +50569,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "HomeServer/server.js",
-      "source_location": "L520",
+      "source_location": "L523",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -50374,7 +50857,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "RelayClient/MainWindow.Attachments.cs",
-      "source_location": "L119",
+      "source_location": "L122",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -50386,7 +50869,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "RelayClient/MainWindow.Attachments.cs",
-      "source_location": "L162",
+      "source_location": "L172",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -50463,14 +50946,38 @@
       "_origin": "ast"
     },
     {
-      "source": "relayclient_mainwindow_workspace_relayclient_mainwindow_disposehotkeys",
-      "target": "relayclient_services_globalhotkey_relayclient_services_globalhotkey_dispose",
+      "source": "relayclient_mainwindow_workspace_relayclient_mainwindow_registerhotkeys",
+      "target": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_register",
       "relation": "calls",
       "context": "call",
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L39",
+      "source_location": "L22",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_mainwindow_workspace_relayclient_mainwindow_disposehotkeys",
+      "target": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_dispose",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "RelayClient/MainWindow.Workspace.cs",
+      "source_location": "L24",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_mainwindow_workspace_relayclient_mainwindow_toggleclipboardcapture",
+      "target": "relayclient_windows_settingswindow_xaml_relayclient_settingswindow_refreshclipboardcapture",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "RelayClient/MainWindow.Workspace.cs",
+      "source_location": "L31",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -50818,7 +51325,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "RelayClient/Models.cs",
-      "source_location": "L42",
+      "source_location": "L45",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -50919,6 +51426,18 @@
       "_origin": "ast"
     },
     {
+      "source": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_dispose",
+      "target": "relayclient_services_globalhotkey_relayclient_services_globalhotkey_dispose",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L29",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
       "source": "relayclient_services_relay_relayclient_services_relay_sendasync",
       "target": "relayclient_services_relaycrypto_relayclient_services_relaycrypto_mismatch",
       "relation": "calls",
@@ -50974,7 +51493,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L97",
+      "source_location": "L98",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -50986,7 +51505,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L97",
+      "source_location": "L98",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -50998,7 +51517,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L111",
+      "source_location": "L112",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -51010,7 +51529,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L116",
+      "source_location": "L117",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -51022,7 +51541,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L156",
+      "source_location": "L157",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -51034,7 +51553,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L178",
+      "source_location": "L179",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -51046,7 +51565,19 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "RelayClient/Services/Relay.cs",
-      "source_location": "L209",
+      "source_location": "L210",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_relay_relayclient_services_relay_importimagefile",
+      "target": "relayclient_services_fileretry_relayclient_services_fileretry_run",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "RelayClient/Services/Relay.cs",
+      "source_location": "L235",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -51142,7 +51673,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "RelayClient/Windows/SettingsWindow.xaml.cs",
-      "source_location": "L125",
+      "source_location": "L134",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -51975,18 +52506,6 @@
       "_origin": "ast"
     },
     {
-      "source": "relayclient_mainwindow_workspace_relayclient_mainwindow_registerhotkeys",
-      "target": "relayclient_services_globalhotkey_relayclient_services_globalhotkey_globalhotkey",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L30",
-      "weight": 1.0,
-      "_origin": "ast"
-    },
-    {
       "source": "relayclient_mainwindow_workspace_relayclient_mainwindow_settingsclick",
       "target": "relayclient_windows_settingswindow_xaml_relayclient_settingswindow_settingswindow",
       "relation": "calls",
@@ -51994,7 +52513,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L64",
+      "source_location": "L37",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -52006,7 +52525,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "RelayClient/MainWindow.Workspace.cs",
-      "source_location": "L217",
+      "source_location": "L191",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -52031,6 +52550,18 @@
       "confidence_score": 0.85,
       "source_file": "RelayClient/MainWindow.xaml.cs",
       "source_location": "L256",
+      "weight": 1.0,
+      "_origin": "ast"
+    },
+    {
+      "source": "relayclient_services_hotkeymanager_relayclient_services_hotkeymanager_register",
+      "target": "relayclient_services_globalhotkey_relayclient_services_globalhotkey_globalhotkey",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "RelayClient/Services/HotkeyManager.cs",
+      "source_location": "L20",
       "weight": 1.0,
       "_origin": "ast"
     },
@@ -52256,6 +52787,7 @@
     "\\\\kacenka.litv.sssvt.cz\\StudentiPrenosne\\SimcikDavid\\RelayClient\\RelayClient\\Services\\FileRetry.cs",
     "\\\\kacenka.litv.sssvt.cz\\StudentiPrenosne\\SimcikDavid\\RelayClient\\RelayClient\\Services\\GlobalHotkey.cs",
     "\\\\kacenka.litv.sssvt.cz\\StudentiPrenosne\\SimcikDavid\\RelayClient\\RelayClient\\Services\\HistoryCache.cs",
+    "\\\\kacenka.litv.sssvt.cz\\StudentiPrenosne\\SimcikDavid\\RelayClient\\RelayClient\\Services\\HotkeyManager.cs",
     "\\\\kacenka.litv.sssvt.cz\\StudentiPrenosne\\SimcikDavid\\RelayClient\\RelayClient\\Services\\LineDiff.cs",
     "\\\\kacenka.litv.sssvt.cz\\StudentiPrenosne\\SimcikDavid\\RelayClient\\RelayClient\\Services\\Relay.cs",
     "\\\\kacenka.litv.sssvt.cz\\StudentiPrenosne\\SimcikDavid\\RelayClient\\RelayClient\\Services\\RelayCrypto.cs",
@@ -52348,6 +52880,7 @@
     "RelayClient/Services/FileRetry.cs",
     "RelayClient/Services/GlobalHotkey.cs",
     "RelayClient/Services/HistoryCache.cs",
+    "RelayClient/Services/HotkeyManager.cs",
     "RelayClient/Services/LineDiff.cs",
     "RelayClient/Services/Relay.cs",
     "RelayClient/Services/RelayCrypto.cs",

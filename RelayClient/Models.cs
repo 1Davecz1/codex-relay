@@ -23,6 +23,9 @@ public class FileAttachment
     [JsonPropertyName("content")] public string Content { get; set; } = "";
     [JsonPropertyName("size_bytes")] public long SizeBytes { get; set; }
     [JsonPropertyName("metadata_only")] public bool MetadataOnly { get; set; }
+    [JsonPropertyName("path")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? FilePath { get; set; }
 }
 
 public class ChatSession

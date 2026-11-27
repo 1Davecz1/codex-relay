@@ -10,8 +10,9 @@ public static class AttachmentReader
     private const int MaxTextBytes = 200 * 1024;
 
     public static readonly string[] TextExtensions =
-        { ".txt", ".json", ".cs", ".lua", ".md", ".js", ".ts", ".py", ".xaml", ".xml", ".html", ".css", ".csv", ".log" };
-    public static readonly string[] ImageExtensions = { ".png", ".jpg", ".jpeg", ".bmp", ".gif" };
+        { ".sql", ".txt", ".json", ".cs", ".lua", ".md", ".js", ".ts", ".py", ".xaml", ".xml", ".html", ".css", ".csv", ".log", ".yaml", ".yml" };
+    public static readonly string[] ImageExtensions = { ".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif" };
+    private static readonly string[] BinaryExtensions = [".zip", ".exe", ".dll"];
 
     public static bool IsText(string path) => TextExtensions.Contains(Path.GetExtension(path).ToLowerInvariant());
     public static bool IsImage(string path) => ImageExtensions.Contains(Path.GetExtension(path).ToLowerInvariant());
@@ -20,10 +21,9 @@ public static class AttachmentReader
     {
         var info = new FileInfo(path);
         long size = info.Length;
-        // Drag & drop bere všechno. Binárky posíláme jen jako odkaz bez místní cesty.
-        if (size <= MaxTextBytes)
+        if (IsText(path)) return ReadText(path);
+        if (!BinaryExtensions.Contains(info.Extension, StringComparer.OrdinalIgnoreCase) && size <= MaxTextBytes)
         {
-            if (IsText(path)) return ReadText(path);
             byte[] bytes = FileRetry.Run(() => File.ReadAllBytes(path));
             try
             {
@@ -34,16 +34,16 @@ public static class AttachmentReader
             }
             catch (DecoderFallbackException) { }
         }
-        return new FileAttachment { Name = info.Name, MetadataOnly = true, SizeBytes = size };
+        return new FileAttachment { Name = info.Name, FilePath = info.FullName, MetadataOnly = true, SizeBytes = size };
     }
 
     public static FileAttachment ReadText(string path)
     {
         var info = new FileInfo(path);
-        if (info.Length > MaxTextBytes) throw new IOException($"{info.Name} is larger than {MaxTextBytes / 1024} KB.");
-        string content = Decode(FileRetry.Run(() => File.ReadAllBytes(path)));
-        if (content.Contains('\0')) throw new IOException($"{info.Name} isn't a text file.");
-        return new FileAttachment { Name = info.Name, Content = content };
+        string content;
+        try { content = FileRetry.Run(() => File.ReadAllText(path, new UTF8Encoding(false, true))); }
+        catch (DecoderFallbackException) { content = Decode(FileRetry.Run(() => File.ReadAllBytes(path))); }
+        return new FileAttachment { Name = info.Name, Content = content, SizeBytes = info.Length };
     }
 
     // UTF-8 / UTF-16 first; otherwise the Windows code page of this PC (1250 on a Czech system).

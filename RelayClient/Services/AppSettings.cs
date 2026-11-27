@@ -10,7 +10,7 @@ public sealed class AppSettings
     public string TitlePreset { get; set; } = "Relay Client";
     public string CustomTitle { get; set; } = "";
     public int BossTarget { get; set; }
-    public string[] Hotkeys { get; set; } = ["Ctrl+Shift+H", "Alt+S", "Ctrl+Shift+Del"];
+    public string[] Hotkeys { get; set; } = ["Ctrl+Shift+H", "Alt+S", "Ctrl+Shift+Del", ""];
     public bool CaptureClipboard { get; set; }
     public bool AutoFallback { get; set; } = true;
     public bool InjectKnowledge { get; set; } = true;
@@ -40,7 +40,8 @@ public sealed class AppSettings
         {
             if (ReadSettings()["Desktop"]?.Deserialize<AppSettings>() is { } saved)
             {
-                if (saved.Hotkeys is not { Length: 3 }) saved.Hotkeys = new AppSettings().Hotkeys;
+                if (saved.Hotkeys is { Length: 3 }) saved.Hotkeys = [.. saved.Hotkeys, ""];
+                else if (saved.Hotkeys is not { Length: 4 }) saved.Hotkeys = new AppSettings().Hotkeys;
                 return saved;
             }
         }
@@ -63,7 +64,7 @@ public sealed class AppSettings
         {
             string old = Path.Combine(cache, "hotkeys.json");
             if (File.Exists(old) && JsonSerializer.Deserialize<string[]>(File.ReadAllText(old)) is { Length: 3 } keys)
-                settings.Hotkeys = keys;
+                settings.Hotkeys = [.. keys, ""];
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { }
         return settings;

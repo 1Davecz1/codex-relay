@@ -113,7 +113,7 @@ const LENGTHS = {
   2000: "(A detailed answer is welcome: stay within about 2000 tokens.)",
 };
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
-const IMAGE_PATTERN = /^image_[A-Za-z0-9_-]{1,80}\.png$/;
+const IMAGE_PATTERN = /^image_[A-Za-z0-9_-]{1,80}\.(?:png|webp)$/;
 
 function log(...args) {
   console.log(new Date().toLocaleTimeString(), ...args);
@@ -207,7 +207,10 @@ function pictures(job) {
       let data;
       if (typeof inline === "string" && inline.length <= 5592408 && /^[A-Za-z0-9+/]+={0,2}$/.test(inline)) {
         const bytes = Buffer.from(inline, "base64");
-        if (bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"))) data = bytes;
+        const isImage = name.endsWith(".webp")
+          ? bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP"
+          : bytes.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex"));
+        if (isImage) data = bytes;
       }
       if (!data) data = secure.enabled
         ? secure.openBytes(withRetry(() => fs.readFileSync(path.join(IN, name + ".enc"))), `img:${name}`)

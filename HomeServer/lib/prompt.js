@@ -19,13 +19,16 @@ function body(message) {
       const name = f.name.replace(/["\r\n]/g, "_");
       if (f.metadata_only) {
         const size = Number.isSafeInteger(f.size_bytes) && f.size_bytes >= 0 ? f.size_bytes + " bytes" : "size unknown";
-        return `[Attachment reference: "${name}", ${size}. Contents were not uploaded.]`;
+        const source = typeof f.path === "string" ? `, path "${f.path.replace(/["\r\n]/g, "_")}"` : "";
+        return `[Attachment reference: "${name}", ${size}${source}. Contents were not uploaded.]`;
       }
       const text = typeof f.content === "string" ? f.content : "";
       let fenceSize = 3;
       for (const hit of text.matchAll(/`+/g)) fenceSize = Math.max(fenceSize, hit[0].length + 1);
       const fence = "`".repeat(fenceSize);
-      return `Attached file "${name}":\n${fence}\n${text}\n${fence}`;
+      const extension = name.split(".").pop().toLowerCase();
+      const language = /^(sql|cs|json|md|py|js|ts|html|css|xml|csv|yaml|yml)$/.test(extension) ? extension : "text";
+      return `--- Attached File: ${name} ---\n${fence}${language}\n${text}\n${fence}\n--------------------------------------------------`;
     });
   return [message.content, ...blocks].join("\n\n");
 }

@@ -66,7 +66,7 @@ public static class Relay
         long embedded = 0;
         foreach (string name in request.Images.Distinct())
         {
-            if (!System.Text.RegularExpressions.Regex.IsMatch(name, @"\Aimage_[A-Za-z0-9_-]{1,80}\.png\z")) continue;
+            if (!IsRelayImage(name)) continue;
             string file = ImagePath(name);
             if (!File.Exists(file)) continue;
             long size = new FileInfo(file).Length;
@@ -92,6 +92,7 @@ public static class Relay
     {
         foreach (string name in request.Images.Concat(request.Messages.SelectMany(m => m.Images)).Distinct())
         {
+            if (!IsRelayImage(name)) continue;
             string source = ImagePath(name), target = Path.Combine(AppPaths.InDir, name + ".enc");
             if (!File.Exists(source)) continue;
             byte[] data = RelayCrypto.SealBytes(FileRetry.Run(() => File.ReadAllBytes(source)), "img:" + name);
@@ -212,9 +213,36 @@ public static class Relay
 
     public static string ImportImageFile(string path)
     {
+        if (Path.GetExtension(path).Equals(".webp", StringComparison.OrdinalIgnoreCase))
+        {
+            string folder = RelayCrypto.Enabled ? LocalImageDir : AppPaths.InDir;
+            Directory.CreateDirectory(folder);
+            string name = $"image_{NewId()}.webp";
+            string target = Path.Combine(folder, name);
+            string temporary = target + ".tmp";
+            try
+            {
+                using (var source = File.OpenRead(path))
+                {
+                    Span<byte> header = stackalloc byte[12];
+                    source.ReadExactly(header);
+                    if (!header[..4].SequenceEqual("RIFF"u8) || !header[8..].SequenceEqual("WEBP"u8))
+                        throw new InvalidDataException("The file does not contain a WebP image.");
+                    source.Position = 0;
+                    using var output = File.Create(temporary);
+                    source.CopyTo(output);
+                }
+                FileRetry.Run(() => File.Move(temporary, target));
+                return name;
+            }
+            finally { if (File.Exists(temporary)) File.Delete(temporary); }
+        }
         var decoder = BitmapDecoder.Create(new Uri(path), BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
         return SaveImage(decoder.Frames[0]);
     }
+
+    private static bool IsRelayImage(string name) =>
+        System.Text.RegularExpressions.Regex.IsMatch(name, @"\Aimage_[A-Za-z0-9_-]{1,80}\.(png|webp)\z");
 
     public static string ImagePath(string fileName)
     {

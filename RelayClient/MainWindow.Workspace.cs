@@ -10,59 +10,33 @@ namespace RelayClient;
 
 public partial class MainWindow
 {
-    private readonly List<GlobalHotkey> hotkeys = new();
+    private readonly HotkeyManager hotkeys = new();
+    private SettingsWindow? openSettings;
     private void LoadHotkeys()
     {
         if (!RegisterHotkeys(settings.Hotkeys))
             HintText.Text = "A shortcut is unavailable. Open Settings → Hotkeys to change it.";
     }
 
-    private bool RegisterHotkeys(string[] values)
-    {
-        DisposeHotkeys();
-        if (new System.Windows.Interop.WindowInteropHelper(this).Handle == IntPtr.Zero) return false;
-        Action[] actions = [ToggleFocus, () => _ = SnipAsync(), () => _ = PanicFlushAsync()];
-        bool success = true;
-        for (int i = 0; i < values.Length; i++)
-        {
-            if (string.IsNullOrWhiteSpace(values[i])) continue;
-            if (!TryParseShortcut(values[i], out uint modifiers, out uint key)) { success = false; continue; }
-            var hotkey = new GlobalHotkey(this, modifiers, key, actions[i]);
-            hotkeys.Add(hotkey);
-            success &= hotkey.Registered;
-        }
-        return success;
-    }
+    private bool RegisterHotkeys(string[] values) =>
+        hotkeys.Register(this, values, [ToggleFocus, () => _ = SnipAsync(), () => _ = PanicFlushAsync(), ToggleClipboardCapture]);
 
-    private void DisposeHotkeys()
-    {
-        foreach (var hotkey in hotkeys) hotkey.Dispose();
-        hotkeys.Clear();
-    }
+    private void DisposeHotkeys() => hotkeys.Dispose();
 
-    private static bool TryParseShortcut(string? value, out uint modifiers, out uint key)
+    private void ToggleClipboardCapture()
     {
-        modifiers = key = 0;
-        if (string.IsNullOrWhiteSpace(value)) return true;
-        var tokens = value.Split('+', StringSplitOptions.TrimEntries);
-        foreach (string token in tokens[..^1])
-        {
-            uint flag = token.ToUpperInvariant() switch { "ALT" => 1u, "CTRL" => 2u, "SHIFT" => 4u, _ => 0u };
-            if (flag == 0 || (modifiers & flag) != 0) return false;
-            modifiers |= flag;
-        }
-        string name = tokens[^1];
-        if (name.Equals("Del", StringComparison.OrdinalIgnoreCase)) name = "Delete";
-        if (name.Length == 1 && char.IsAsciiDigit(name[0])) name = "D" + name;
-        if (!Enum.TryParse(name, true, out Key parsed) || char.IsDigit(name.FirstOrDefault())) return false;
-        key = (uint)KeyInterop.VirtualKeyFromKey(parsed);
-        return modifiers != 0 && key != 0 && parsed is not (Key.LeftAlt or Key.RightAlt or Key.LeftCtrl or Key.RightCtrl or Key.LeftShift or Key.RightShift or Key.System);
+        SetClipboardMonitoring(!settings.CaptureClipboard);
+        settings.CaptureClipboard = listening;
+        PersistSettings();
+        openSettings?.RefreshClipboardCapture();
+        HintText.Text = listening ? "Auto-capture clipboard is on." : "Auto-capture clipboard is off.";
     }
 
     private void SettingsClick(object sender, RoutedEventArgs e)
     {
-        var window = new SettingsWindow(settings, ApplySettings, DisposeHotkeys, ApplyHotkeys) { Owner = this };
-        ShowAnimatedDialog(window);
+        openSettings = new SettingsWindow(settings, ApplySettings, DisposeHotkeys, ApplyHotkeys) { Owner = this };
+        try { ShowAnimatedDialog(openSettings); }
+        finally { openSettings = null; }
     }
 
     private bool ApplyHotkeys(string[] proposed)

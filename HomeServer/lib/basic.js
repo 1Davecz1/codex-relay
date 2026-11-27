@@ -20,7 +20,8 @@ async function runBasic(key, prompt, images, timeoutMs, model = MODEL, maxTokens
       size += (await fs.promises.stat(file)).size;
       if (size > 20 * 1024 * 1024) return failure("Basic ChatGPT accepts up to 20 MB of images per request in DevRelay.");
       const data = (await fs.promises.readFile(file)).toString("base64");
-      content.push({ type: "image_url", image_url: { url: "data:image/png;base64," + data } });
+      const mime = file.endsWith(".webp") ? "image/webp" : "image/png";
+      content.push({ type: "image_url", image_url: { url: `data:${mime};base64,${data}` } });
     }
 
     const response = await fetch(ENDPOINT, {

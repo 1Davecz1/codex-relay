@@ -113,15 +113,25 @@ public partial class MainWindow
         try
         {
             string name = save();
-            var thumb = new BitmapImage();
-            thumb.BeginInit();
-            thumb.CacheOption = BitmapCacheOption.OnLoad;
-            thumb.UriSource = new Uri(Relay.ImagePath(name));
-            thumb.DecodePixelHeight = 96;
-            thumb.EndInit();
+            UIElement preview;
+            try
+            {
+                var thumb = new BitmapImage();
+                thumb.BeginInit();
+                thumb.CacheOption = BitmapCacheOption.OnLoad;
+                thumb.UriSource = new Uri(Relay.ImagePath(name));
+                thumb.DecodePixelHeight = 96;
+                thumb.EndInit();
+                preview = new Image { Source = thumb, Height = 48, MaxWidth = 120 };
+            }
+            catch (Exception ex) when (name.EndsWith(".webp", StringComparison.OrdinalIgnoreCase) &&
+                ex is NotSupportedException or FileFormatException)
+            {
+                preview = new TextBlock { Text = "WEBP", Foreground = Res("Text") };
+            }
 
             _pendingImages.Add(name);
-            AddChip(new Image { Source = thumb, Height = 48, MaxWidth = 120 }, "Image", () =>
+            AddChip(preview, "Image", () =>
             {
                 _pendingImages.Remove(name);
                 // never sent, so don't leave the copy behind in Data\in
