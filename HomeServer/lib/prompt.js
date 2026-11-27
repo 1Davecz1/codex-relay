@@ -2,7 +2,7 @@
 // Both CLIs run one-shot (claude -p / codex exec), so earlier turns are replayed as a transcript.
 // This also lets a conversation switch between Claude and Codex and keep its context.
 
-const ENGINE_NAMES = { claude: "Claude Code", codex: "ChatGPT Codex", basic: "ChatGPT (Basic)" };
+const ENGINE_NAMES = { claude: "Claude Code", codex: "ChatGPT Codex", basic: "ChatGPT (Basic)", gemini: "Gemini", groq: "Groq" };
 
 function speaker(message) {
   if (message.role === "user") return "User";
@@ -49,7 +49,7 @@ function buildPrompt(messages, imagePaths, config, appContext = "") {
   const size = () => history.reduce((n, m) => n + body(m).length, 0);
   while (history.length > 0 && size() > config.maxHistoryChars) history.shift();
 
-  const parts = [];
+  const parts = ["Answer the newest user message directly. Mention DevRelay or its tools only if the user asks about them. Omit unrelated suggestions, feature lists, and notes about the host app."];
   if (appContext) parts.push(`DevRelay client reference (for help with the app):\n${appContext}`);
   if (history.length > 0) {
     parts.push("You are continuing a chat conversation. Here is the conversation so far:");

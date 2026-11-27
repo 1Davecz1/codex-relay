@@ -11,7 +11,6 @@ namespace RelayClient;
 public partial class MainWindow
 {
     private readonly HotkeyManager hotkeys = new();
-    private SettingsWindow? openSettings;
     private void LoadHotkeys()
     {
         if (!RegisterHotkeys(settings.Hotkeys))
@@ -19,24 +18,14 @@ public partial class MainWindow
     }
 
     private bool RegisterHotkeys(string[] values) =>
-        hotkeys.Register(this, values, [ToggleFocus, () => _ = SnipAsync(), () => _ = PanicFlushAsync(), ToggleClipboardCapture]);
+        hotkeys.Register(this, values, [ToggleFocus, () => _ = SnipAsync(), () => _ = PanicFlushAsync(), () => _ = SendClipboardPromptAsync()]);
 
     private void DisposeHotkeys() => hotkeys.Dispose();
 
-    private void ToggleClipboardCapture()
-    {
-        SetClipboardMonitoring(!settings.CaptureClipboard);
-        settings.CaptureClipboard = listening;
-        PersistSettings();
-        openSettings?.RefreshClipboardCapture();
-        HintText.Text = listening ? "Auto-capture clipboard is on." : "Auto-capture clipboard is off.";
-    }
-
     private void SettingsClick(object sender, RoutedEventArgs e)
     {
-        openSettings = new SettingsWindow(settings, ApplySettings, DisposeHotkeys, ApplyHotkeys) { Owner = this };
-        try { ShowAnimatedDialog(openSettings); }
-        finally { openSettings = null; }
+        var window = new SettingsWindow(settings, ApplySettings, DisposeHotkeys, ApplyHotkeys) { Owner = this };
+        ShowAnimatedDialog(window);
     }
 
     private bool ApplyHotkeys(string[] proposed)

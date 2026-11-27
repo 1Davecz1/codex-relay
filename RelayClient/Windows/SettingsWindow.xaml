@@ -49,9 +49,10 @@
     <StackPanel Margin="16">
      <CheckBox x:Name="chkAutoCaptureClipboard" Content="Auto-capture Clipboard Content" Checked="OptionsChanged" Unchecked="OptionsChanged"/>
      <StackPanel x:Name="ClipboardHotkeyPanel" Margin="0,3,0,3"/>
-     <TextBlock Text="Copies enter the draft queue. Send submits them." Margin="0,6,0,15"/>
-     <CheckBox x:Name="AutoFallback" Content="Auto-Fallback to Basic ChatGPT when CLI quota is exhausted" Margin="0,0,0,10" Checked="OptionsChanged" Unchecked="OptionsChanged"/>
-     <CheckBox x:Name="Knowledge" Content="Inject App Knowledge Base into Prompts" Checked="OptionsChanged" Unchecked="OptionsChanged"/>
+     <TextBlock Text="Copying prepares a draft. Pressing your hotkey sends the current clipboard text immediately." TextWrapping="Wrap" Margin="0,6,0,15"/>
+     <CheckBox x:Name="AutoFallback" Content="Use a fallback when CLI quota is exhausted" Checked="OptionsChanged" Unchecked="OptionsChanged"/>
+     <CheckBox x:Name="GeminiFallback" Content="Use Gemini for quota fallback" Margin="14,0,0,10" Checked="OptionsChanged" Unchecked="OptionsChanged"/>
+     <CheckBox x:Name="Knowledge" Content="Include DevRelay help when I ask about the app" Checked="OptionsChanged" Unchecked="OptionsChanged"/>
     </StackPanel>
    </TabItem>
    <TabItem Header="Panic Flush">

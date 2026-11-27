@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 
@@ -9,7 +10,10 @@ public enum WatcherState { Online, DriveOnly, Offline }
 public class StatusReader
 {
     private long _lastTimestamp;
-    private DateTime _lastChange = DateTime.MinValue;
+    private long _lastChange;
+    private string? _serverHost;
+    private int? _serverPid;
+    internal static readonly TimeSpan Lease = TimeSpan.FromSeconds(10);
 
     public Heartbeat? LastHeartbeat { get; private set; }
 
@@ -18,21 +22,53 @@ public class StatusReader
     // Offline   = the Data folder can't be reached at all.
     public WatcherState Check()
     {
-        if (!Directory.Exists(AppPaths.DataDir)) { LastHeartbeat = null; return WatcherState.Offline; }
+        if (!Directory.Exists(AppPaths.DataDir)) return Reset(WatcherState.Offline);
 
         LastHeartbeat = ReadJson<Heartbeat>(AppPaths.HeartbeatFile);
-        if (LastHeartbeat == null || LastHeartbeat.Status != "online") return WatcherState.DriveOnly;
+        if (LastHeartbeat == null || LastHeartbeat.Status != "online" || LastHeartbeat.Timestamp <= 0)
+            return Reset(WatcherState.DriveOnly);
 
-        // Compare against our own clock only when the timestamp changes, so a clock difference
-        // between the home PC and the school PC doesn't matter.
-        if (LastHeartbeat.Timestamp != _lastTimestamp)
+        if (string.Equals(LastHeartbeat.ServerHost, Environment.MachineName, StringComparison.OrdinalIgnoreCase) &&
+            LastHeartbeat.ServerPid is int pid && !IsLocalWatcherAlive(pid, LastHeartbeat.ServerStarted))
+            return Reset(WatcherState.DriveOnly);
+
+        // A single on-disk "online" value could have been left by a dead server.
+        // Observe it advance before going green. Measure that lease with a monotonic clock.
+        if (_lastTimestamp == 0 || LastHeartbeat.Timestamp < _lastTimestamp ||
+            LastHeartbeat.ServerHost != _serverHost || LastHeartbeat.ServerPid != _serverPid)
         {
-            bool firstRead = _lastTimestamp == 0;
+            _serverHost = LastHeartbeat.ServerHost;
+            _serverPid = LastHeartbeat.ServerPid;
             _lastTimestamp = LastHeartbeat.Timestamp;
-            long ageMs = DateTimeOffset.Now.ToUnixTimeMilliseconds() - LastHeartbeat.Timestamp;
-            _lastChange = firstRead && Math.Abs(ageMs) > 15000 ? DateTime.MinValue : DateTime.Now;
+            _lastChange = 0;
+            return WatcherState.DriveOnly;
         }
-        return DateTime.Now - _lastChange < TimeSpan.FromSeconds(10) ? WatcherState.Online : WatcherState.DriveOnly;
+        if (LastHeartbeat.Timestamp > _lastTimestamp)
+        {
+            _lastTimestamp = LastHeartbeat.Timestamp;
+            _lastChange = Stopwatch.GetTimestamp();
+        }
+        return _lastChange != 0 && Stopwatch.GetElapsedTime(_lastChange) < Lease ? WatcherState.Online : WatcherState.DriveOnly;
+    }
+
+    private WatcherState Reset(WatcherState state)
+    {
+        LastHeartbeat = null;
+        _lastTimestamp = _lastChange = 0;
+        return state;
+    }
+
+    private static bool IsLocalWatcherAlive(int pid, long? started)
+    {
+        if (pid <= 0) return false;
+        try
+        {
+            using var process = Process.GetProcessById(pid);
+            if (process.HasExited || !process.ProcessName.Equals("node", StringComparison.OrdinalIgnoreCase)) return false;
+            return started == null || Math.Abs((double)new DateTimeOffset(process.StartTime).ToUnixTimeMilliseconds() - started.Value) < 5000;
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException) { return false; }
+        catch (System.ComponentModel.Win32Exception) { return true; } // Fall back to heartbeat changes.
     }
 
     // The heartbeat as it is on disk (a stopped HomeServer leaves status "offline").

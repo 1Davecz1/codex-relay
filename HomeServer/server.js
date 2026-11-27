@@ -4,6 +4,8 @@
 // Also writes Data\heartbeat.json (every 3 s) and Data\usage.json.
 const fs = require("fs");
 const path = require("path");
+const os = require("node:os");
+const serverStarted = Math.round(Date.now() - process.uptime() * 1000);
 const { buildPrompt, imageNames } = require("./lib/prompt");
 const { findExecutable, runClaude, runCodex } = require("./lib/cli");
 const { checkProcesses } = require("./lib/processes");
@@ -11,8 +13,9 @@ const { UsageTracker } = require("./lib/usage");
 const { writeJsonAtomic, writeTextAtomic, withRetry } = require("./lib/files");
 const { createCrypto, MAGIC } = require("./lib/crypto");
 const { checkLogin } = require("./lib/diagnostics");
-const { readSetting } = require("./lib/env");
+const { readSetting, privateSetting } = require("./lib/env");
 const { readApiKey, runBasic, BADGE } = require("./lib/basic");
+const { MODEL: GEMINI_MODEL, BADGE: GEMINI_BADGE, readGeminiKey, runGemini } = require("./lib/gemini");
 const { Sessions, fingerprint } = require("./lib/sessions");
 
 // ---- setup ---------------------------------------------------------------------------------------
@@ -45,6 +48,15 @@ let apiKey = "";
 try { apiKey = readApiKey(); }
 catch { console.warn("Cannot read OPENAI_API_KEY. Basic ChatGPT will be unavailable."); }
 
+let geminiKey = "";
+try { geminiKey = readGeminiKey(); }
+catch { console.warn("Cannot read GEMINI_API_KEY. Gemini will be unavailable."); }
+
+const GROQ_MODEL = "openai/gpt-oss-20b";
+let groqKey = "";
+try { groqKey = privateSetting("GROQ_API_KEY").trim(); }
+catch { console.warn("Cannot read GROQ_API_KEY. Groq will be unavailable."); }
+
 const ENGINES = {
   claude: { exe: findExecutable("claude", config.claudePath), run: runClaude, label: "Claude Code" },
   codex: { exe: findExecutable("codex", config.codexPath), run: runCodex, label: "ChatGPT Codex" },
@@ -64,8 +76,6 @@ try {
   }
 } catch { /* no lock, or a stale one from a crash */ }
 fs.writeFileSync(LOCK, String(process.pid));
-try { writeJsonAtomic(path.join(DATA, "heartbeat.json"), { status: "online", timestamp: Date.now(), processes: {} }); }
-catch { /* the first regular heartbeat follows */ }
 
 const usage = new UsageTracker(path.join(DATA, "usage.json"));
 for (const [name, engine] of Object.entries(ENGINES)) usage.setCli(name, engine.exe);
@@ -92,6 +102,8 @@ const sessions = new Sessions(HISTORY, secure);
 
 // Model tags the client can pick -> engine and the name that engine's CLI or API expects. Editable in config.json.
 const MODELS = {
+  [GEMINI_MODEL]: { engine: "gemini" },
+  [GROQ_MODEL]: { engine: "groq", api: GROQ_MODEL },
   "gpt-4o-mini": { engine: "basic", api: "gpt-4o-mini" },
   "gpt-4o": { engine: "basic", api: "gpt-4o" },
   "claude-3-5-haiku": { engine: "claude", cli: "haiku" },
@@ -121,8 +133,8 @@ function log(...args) {
 
 // ---- job queue: one job at a time per engine ------------------------------------------------------
 
-const queues = { claude: [], codex: [], basic: [] };
-const busy = { claude: 0, codex: 0, basic: 0 };
+const queues = { claude: [], codex: [], basic: [], gemini: [], groq: [] };
+const busy = { claude: 0, codex: 0, basic: 0, gemini: 0, groq: 0 };
 const known = new Set(); // request ids already picked up
 
 // The answer file: encrypted when a key is set, plain JSON otherwise.
@@ -141,6 +153,7 @@ function respond(job, result, startedAt) {
     requestId: job.id,
     sessionId: job.sessionId || "",
     reply: result.text,
+    images: result.images,
     modelUsed: result.modelUsed || job.tag || job.model,
     error: result.ok ? null : result.error,
     engine_status: result.status,
@@ -260,7 +273,7 @@ async function work(model) {
   busy[model] += 1; // always released at the end, or this engine would stop answering
   heartbeat(); // show "Running" at once
   const engine = ENGINES[model];
-  const label = engine?.label || "ChatGPT (Basic)";
+  const label = engine?.label || ({ gemini: "Gemini", groq: "Groq", basic: "ChatGPT (Basic)" }[model]);
   const startedAt = Date.now();
   log(`-> ${label} request ${job.id} (${job.messages.length} messages, model ${job.cliModel || job.apiModel || "default"}, effort ${job.effort || "default"})`);
 
@@ -273,6 +286,8 @@ async function work(model) {
     images = pictures(job);
     // The API gets image bytes separately. Keep server-local file paths out of its prompt.
     const askBasic = () => runBasic(apiKey, buildPrompt(job.messages, [], config, job.app_context), images.files, config.timeoutMs, job.apiModel, job.maxTokens);
+    const askGemini = (onText) => runGemini(geminiKey, buildPrompt(job.messages, [], config, job.app_context), images.files,
+      { maxTokens: job.maxTokens, timeoutMs: config.timeoutMs, onText });
     if (engine) {
       stream = openStream(job.id);
       const ask = (resumeId) => engine.run(engine.exe,
@@ -291,15 +306,26 @@ async function work(model) {
       if (!result.ok && result.status === "Limit reached" && job.allow_fallback) {
         problems[model] = `${label}: ${result.error}`;
         usage.record(model, result);
-        const fallback = await askBasic();
-        usage.record("basic", fallback);
+        const useGemini = job.fallback_provider === "gemini";
+        const fallback = useGemini ? await askGemini() : await askBasic();
+        usage.record(useGemini ? "gemini" : "basic", fallback);
+        const fallbackLabel = useGemini ? "Gemini" : "ChatGPT (Basic)";
         result = fallback.ok
-          ? { ...fallback, text: BADGE + "\n\n" + fallback.text }
-          : { ...result, error: `${result.error}\nChatGPT (Basic) fallback unavailable: ${fallback.error}` };
+          ? { ...fallback, text: (useGemini ? GEMINI_BADGE : BADGE) + "\n\n" + fallback.text }
+          : { ...result, error: `${result.error}\n${fallbackLabel} fallback unavailable: ${fallback.error}` };
       } else {
         problems[model] = result.ok ? null : ["Not logged in", "Limit reached"].includes(result.status) ? `${label}: ${result.error}` : problems[model];
         usage.record(model, result);
       }
+    } else if (model === "gemini") {
+      stream = openStream(job.id);
+      result = await askGemini(text => stream.write(text));
+      usage.record("gemini", result);
+    } else if (model === "groq") {
+      const latestImages = job.messages.at(-1)?.images || [];
+      result = await runBasic(groqKey, buildPrompt(job.messages, [], config, job.app_context),
+        [...job.images, ...(Array.isArray(latestImages) ? latestImages : [])], config.timeoutMs, GROQ_MODEL, job.maxTokens, "groq");
+      usage.record("groq", result);
     } else {
       result = await askBasic();
       usage.record("basic", result);
@@ -417,6 +443,7 @@ function pickUp(file) {
     cliModel: useChoice ? choice.cli : undefined,
     apiModel: useChoice ? choice.api : undefined,
     allow_fallback: request.allow_fallback === true,
+    fallback_provider: request.fallback_provider === "gemini" ? "gemini" : "basic",
     conversation_id: String(request.conversation_id || ""),
     app_context: typeof request.app_context === "string" ? request.app_context.slice(0, 8000) : "",
     messages: Array.isArray(request.messages) ? request.messages : [],
@@ -425,7 +452,7 @@ function pickUp(file) {
     processingFile,
   };
   if (!model) {
-    respond(job, { ok: false, text: "", usage: null, status: "Error", error: `Unknown model "${request.model}". Use "claude", "codex" or "basic", or a model from config.json.` }, Date.now());
+    respond(job, { ok: false, text: "", usage: null, status: "Error", error: `Unknown model "${request.model}". Use "claude", "codex", "basic", "gemini", or "groq", or a model from config.json.` }, Date.now());
     return;
   }
   // never answer with a different model than the one asked for
@@ -512,10 +539,13 @@ function heartbeat() {
     writeJsonAtomic(path.join(DATA, "heartbeat.json"), {
       status: "online",
       timestamp: Date.now(),
+      server_host: os.hostname(),
+      server_pid: process.pid,
+      server_started: serverStarted,
       is_processing: processes.is_processing,
       processes,
-      queue: { claude: queues.claude.length, codex: queues.codex.length, basic: queues.basic.length },
-      engines: { claude: Boolean(ENGINES.claude.exe), codex: Boolean(ENGINES.codex.exe), basic: Boolean(apiKey) },
+      queue: { claude: queues.claude.length, codex: queues.codex.length, basic: queues.basic.length, gemini: queues.gemini.length, groq: queues.groq.length },
+      engines: { claude: Boolean(ENGINES.claude.exe), codex: Boolean(ENGINES.codex.exe), basic: Boolean(apiKey), gemini: Boolean(geminiKey), groq: Boolean(groqKey) },
       encrypted: secure.enabled,
       key_id: secure.keyId,
       diagnostics: currentDiagnostics(),
@@ -541,6 +571,8 @@ process.on("SIGBREAK", shutdown);
 log("HomeServer started. Data folder:", DATA);
 for (const [name, e] of Object.entries(ENGINES)) log(`  ${e.label}: ${e.exe || "NOT FOUND"}`);
 log(`  ChatGPT (Basic): ${apiKey ? "API key configured" : "OPENAI_API_KEY not configured"}`);
+log(`  Gemini: ${geminiKey ? "API key configured" : "GEMINI_API_KEY not configured"}`);
+log(`  Groq: ${groqKey ? "API key configured" : "GROQ_API_KEY not configured"}`);
 log(secure.enabled ? `  Encryption: AES-256-GCM (key ${secure.keyId})` : "  WARNING: no RELAY_KEY in .env, files are NOT encrypted.");
 // From here on, log an unexpected error instead of losing the watcher (each job's try/finally frees its engine).
 // Not earlier: a failure while starting must stop with an error, so start.bat shows it.

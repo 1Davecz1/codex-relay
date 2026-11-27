@@ -122,6 +122,9 @@ public partial class MainWindow : Window
         ("gpt-5.6-terra", "GPT-5.6 Terra"), ("gpt-5.6-luna", "GPT-5.6 Luna"),
     };
 
+    private static readonly (string Tag, string Name)[] GeminiModels = [("gemini-3.1-flash-lite", "Gemini 3.1 Flash-Lite")];
+    private static readonly (string Tag, string Name)[] GroqModels = [("openai/gpt-oss-20b", "GPT-OSS 20B")];
+
     private string SelectedModelTag => (CmbModel.SelectedItem as ComboBoxItem)?.Tag as string ?? "sonnet-5.5";
     private int SelectedMaxTokens => (CmbMaxTokens.SelectedItem as ComboBoxItem)?.Tag as string == "2000" ? 2000 : 300;
     // Session persistence: jedno id na cely chat, "+ New Chat" udela novy chat = nove id = cista pamet.
@@ -132,9 +135,10 @@ public partial class MainWindow : Window
     // Naplni modely podle providera; kdyz ulozeny tag do seznamu nepatri, vezme default.
     private void FillModels(string? tag)
     {
-        bool codex = SelectedModel == "codex";
-        var models = codex ? CodexModels : ClaudeModels;
-        if (!models.Any(m => m.Tag == tag)) tag = codex ? "gpt-6.2-sol" : "sonnet-5.5";
+        var models = SelectedModel switch { "groq" => GroqModels, "gemini" => GeminiModels, "codex" => CodexModels, _ => ClaudeModels };
+        if (!models.Any(m => m.Tag == tag))
+            tag = SelectedModel switch { "groq" => GroqModels[0].Tag, "gemini" => GeminiModels[0].Tag, "codex" => "gpt-6.2-sol", _ => "sonnet-5.5" };
+        CmbEffort.IsEnabled = !_busy && SelectedModel is "claude" or "codex";
         _fillingModels = true;
         CmbModel.Items.Clear();
         foreach (var (t, name) in models) CmbModel.Items.Add(new ComboBoxItem { Tag = t, Content = name });
@@ -180,7 +184,7 @@ public partial class MainWindow : Window
         _current = chat;
         CmbMaxTokens.SelectedIndex = chat.MaxTokens == 2000 ? 1 : 0;
         string? savedModel = chat.ModelId, savedEffort = chat.Effort; // read first: switching provider updates the chat
-        CmbProvider.SelectedIndex = chat.Model == "codex" ? 1 : 0;
+        CmbProvider.SelectedIndex = chat.Model switch { "groq" => 3, "gemini" => 2, "codex" => 1, _ => 0 };
         FillModels(savedModel);
         CmbEffort.SelectedIndex = savedEffort switch { "low" => 0, "high" => 2, _ => 1 };
         ChatTitle.Text = chat.Title;
@@ -309,17 +313,29 @@ public partial class MainWindow : Window
 
     private void Send_Click(object sender, RoutedEventArgs e) => _ = SendAsync();
 
-    private async Task SendAsync()
+    private async Task SendAsync(string? clipboardPrompt = null)
     {
-        string text = TextMinifier.Minify(InputBox.Text);
-        if (panicRunning || _busy || (text.Length == 0 && _pendingImages.Count == 0 && _pendingFiles.Count == 0)) return;
+        bool fromClipboard = clipboardPrompt != null;
+        string text = TextMinifier.Minify(clipboardPrompt ?? InputBox.Text);
+        if (panicRunning || _busy ||
+            (text.Length == 0 && (fromClipboard || (_pendingImages.Count == 0 && _pendingFiles.Count == 0)))) return;
         if (!Directory.Exists(AppPaths.DataDir))
         {
+            if (fromClipboard)
+            {
+                HintText.Text = "Clipboard prompt not sent. The relay folder is offline.";
+                return;
+            }
             MessageBox.Show($"The Data folder can't be reached:\n{AppPaths.DataDir}\n\nCheck the drive, or set DataDir in settings.json.", "Offline");
             return;
         }
 
         string model = SelectedModel;
+        if (model == "groq" && !fromClipboard && _pendingImages.Count > 0)
+        {
+            HintText.Text = "Groq GPT-OSS 20B accepts text only. Remove the image or switch providers.";
+            return;
+        }
         string modelTag = SelectedModelTag, effort = SelectedEffort;
         int maxTokens = SelectedMaxTokens;
         (_current.ModelId, _current.Effort, _current.MaxTokens) = (modelTag, effort, maxTokens);
@@ -328,14 +344,17 @@ public partial class MainWindow : Window
             Role = "user",
             Content = text.Length > 0 ? text : "(see the attachment)",
             Model = model,
-            Images = new List<string>(_pendingImages),
-            Files = new List<FileAttachment>(_pendingFiles),
+            Images = fromClipboard ? [] : new List<string>(_pendingImages),
+            Files = fromClipboard ? [] : new List<FileAttachment>(_pendingFiles),
         };
         _current.Model = model;
         if (_current.Messages.Count == 0 && _current.Title == "New chat") _current.Title = ChatTitler.FromPrompt(text.Length > 0 ? text : userMessage.Files.FirstOrDefault()?.Name ?? "Image");
         _current.Messages.Add(userMessage);
-        InputBox.Clear();
-        ClearAttachments();
+        if (!fromClipboard)
+        {
+            InputBox.Clear();
+            ClearAttachments();
+        }
         ShowChat(_current);
         SaveCurrent();
 
@@ -343,7 +362,9 @@ public partial class MainWindow : Window
         {
             Id = Relay.NewId(),
             AllowFallback = settings.AutoFallback,
-            AppContext = settings.InjectKnowledge ? AppKnowledgeBase.Describe(settings.Hotkeys) : null,
+            FallbackProvider = settings.PreferGeminiFallback ? "gemini" : "basic",
+            AppContext = settings.InjectKnowledge && AppKnowledgeBase.IsHelpQuestion(userMessage.Content)
+                ? AppKnowledgeBase.Describe(settings.Hotkeys) : null,
             Provider = model,   // ktery CLI to dostane
             Model = modelTag,   // presne ktery model ma server pouzit (levny vs. drahy)
             Effort = effort,    // jak moc ma premyslet; mensi effort = min tokenu
@@ -409,11 +430,12 @@ public partial class MainWindow : Window
         var reply = new ChatMessage
         {
             Role = "assistant",
-            Model = ok && response.Model == "basic" ? "basic" : model,
+            Model = ok && response.Model is "basic" or "gemini" ? response.Model : model,
             // a failed answer keeps what had already arrived
             Content = ok ? response.Text : (streamed.Length > 0 ? streamed + "\n\n" : "") + $"**{response.EngineStatus ?? "Error"}:** {response.Error}",
             IsError = !ok,
             Usage = ok ? response.Usage : null, // presna cisla ze serveru, zadny odhad
+            Images = ok ? response.SavedImages : [],
         };
         _current.Messages.Add(reply);
         SaveCurrent(); // on disk before the animation starts
@@ -471,7 +493,8 @@ public partial class MainWindow : Window
         SendButton.IsEnabled = !busy;
         NewChatButton.IsEnabled = !busy;
         ChatList.IsEnabled = !busy;
-        CmbProvider.IsEnabled = CmbModel.IsEnabled = CmbEffort.IsEnabled = CmbMaxTokens.IsEnabled = !busy;
+        CmbProvider.IsEnabled = CmbModel.IsEnabled = CmbMaxTokens.IsEnabled = !busy;
+        CmbEffort.IsEnabled = !busy && SelectedModel is "claude" or "codex";
         BtnNewChat.IsEnabled = !busy;
         if (busy) _mini?.ShowSnippet($"{ModelName(SelectedModel)} is thinking…");
     }
@@ -683,13 +706,27 @@ public partial class MainWindow : Window
     // ==================== Heartbeat and CLI badges ====================
 
     // The check runs in the background: on an unreachable network drive it can take many seconds.
+    private long lastStatusRead;
+
     private async void RefreshStatus()
     {
-        if (_checkingStatus) return;
+        if (_checkingStatus)
+        {
+            if (_watcherState == WatcherState.Online &&
+                System.Diagnostics.Stopwatch.GetElapsedTime(lastStatusRead) >= StatusReader.Lease)
+                DisplayStatus(WatcherState.Offline);
+            return;
+        }
         _checkingStatus = true;
         WatcherState state;
         try { state = await Task.Run(_status.Check); }
         finally { _checkingStatus = false; }
+        lastStatusRead = System.Diagnostics.Stopwatch.GetTimestamp();
+        DisplayStatus(state);
+    }
+
+    private void DisplayStatus(WatcherState state)
+    {
         _watcherState = state;
         var (target, label) = state switch
         {
@@ -699,6 +736,8 @@ public partial class MainWindow : Window
         };
 
         WatcherText.Text = label;
+        GeminiProvider.IsEnabled = state == WatcherState.Online && _status.LastHeartbeat?.Engines?.Gemini == true;
+        GroqProvider.IsEnabled = state == WatcherState.Online && _status.LastHeartbeat?.Engines?.Groq == true;
         if (target is SolidColorBrush destination && (WatcherDot.Fill is not SolidColorBrush current || current.Color != destination.Color))
         {
             var brush = new SolidColorBrush(destination.Color);

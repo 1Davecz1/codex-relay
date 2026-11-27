@@ -26,11 +26,11 @@ function blankEngine() {
 class UsageTracker {
   constructor(file) {
     this.file = file;
-    this.data = { date: today(), claude: blankEngine(), codex: blankEngine(), basic: blankEngine(), updated: Date.now() };
+    this.data = { date: today(), claude: blankEngine(), codex: blankEngine(), basic: blankEngine(), gemini: blankEngine(), groq: blankEngine(), updated: Date.now() };
     try {
       const saved = JSON.parse(fs.readFileSync(file, "utf8"));
       if (saved && saved.date === today()) {
-        this.data = { ...this.data, ...saved, claude: { ...blankEngine(), ...saved.claude }, codex: { ...blankEngine(), ...saved.codex }, basic: { ...blankEngine(), ...saved.basic } };
+        this.data = { ...this.data, ...saved, claude: { ...blankEngine(), ...saved.claude }, codex: { ...blankEngine(), ...saved.codex }, basic: { ...blankEngine(), ...saved.basic }, gemini: { ...blankEngine(), ...saved.gemini }, groq: { ...blankEngine(), ...saved.groq } };
       }
     } catch { /* no file yet */ }
   }
@@ -38,7 +38,7 @@ class UsageTracker {
   // Starts fresh counters at midnight but keeps CLI info and the last status.
   rollDay() {
     if (this.data.date === today()) return;
-    for (const engine of ["claude", "codex", "basic"]) {
+    for (const engine of ["claude", "codex", "basic", "gemini", "groq"]) {
       const old = this.data[engine];
       this.data[engine] = { ...blankEngine(), cli_found: old.cli_found, cli_path: old.cli_path, status: old.cli_found ? "OK" : old.status };
     }

@@ -62,6 +62,7 @@ public class RelayRequest
 {
     [JsonPropertyName("image_data")] public Dictionary<string, string> ImageData { get; } = new();
     [JsonPropertyName("allow_fallback")] public bool AllowFallback { get; set; }
+    [JsonPropertyName("fallback_provider")] public string? FallbackProvider { get; set; }
     [JsonPropertyName("app_context")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? AppContext { get; set; }
@@ -87,6 +88,8 @@ internal static class EngineNames
     {
         "codex" => "ChatGPT Codex",
         "basic" => "ChatGPT (Basic)",
+        "gemini" => "Gemini",
+        "groq" => "Groq",
         _ => "Claude Code"
     };
 }
@@ -101,6 +104,8 @@ public class RelayUsage
 
 public class RelayResponse
 {
+    [JsonPropertyName("images")] public List<ReplyImage>? Images { get; set; }
+    [JsonIgnore] public List<string> SavedImages { get; } = new();
     [JsonPropertyName("id")] public string Id { get; set; } = "";
     [JsonPropertyName("model")] public string Model { get; set; } = "";
     [JsonPropertyName("status")] public string Status { get; set; } = "";   // "done" or "error"
@@ -109,6 +114,12 @@ public class RelayResponse
     [JsonPropertyName("engine_status")] public string? EngineStatus { get; set; }
     [JsonPropertyName("usage")] public RelayUsage? Usage { get; set; }
     [JsonPropertyName("duration_ms")] public long DurationMs { get; set; }
+}
+
+public class ReplyImage
+{
+    [JsonPropertyName("type")] public string Type { get; set; } = "";
+    [JsonPropertyName("data")] public string Data { get; set; } = "";
 }
 
 public class ProcessStatus
@@ -122,6 +133,10 @@ public class ProcessStatus
 
 public class Heartbeat
 {
+    [JsonPropertyName("engines")] public EngineAvailability? Engines { get; set; }
+    [JsonPropertyName("server_host")] public string? ServerHost { get; set; }
+    [JsonPropertyName("server_pid")] public int? ServerPid { get; set; }
+    [JsonPropertyName("server_started")] public long? ServerStarted { get; set; }
     [JsonPropertyName("status")] public string Status { get; set; } = "";
     [JsonPropertyName("timestamp")] public long Timestamp { get; set; }
     [JsonPropertyName("processes")] public ProcessStatus Processes { get; set; } = new();
@@ -129,6 +144,12 @@ public class Heartbeat
     [JsonPropertyName("encrypted")] public bool? Encrypted { get; set; }
     [JsonPropertyName("key_id")] public string? KeyId { get; set; }
     [JsonPropertyName("diagnostics")] public ServerDiagnostics? Diagnostics { get; set; }
+}
+
+public class EngineAvailability
+{
+    [JsonPropertyName("gemini")] public bool Gemini { get; set; }
+    [JsonPropertyName("groq")] public bool Groq { get; set; }
 }
 
 public class EngineDiagnostic

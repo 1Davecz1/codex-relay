@@ -30,6 +30,8 @@ public partial class SettingsWindow : Window
         BossTarget.SelectedIndex = Math.Clamp(settings.BossTarget, 0, 2);
         chkAutoCaptureClipboard.IsChecked = settings.CaptureClipboard;
         AutoFallback.IsChecked = settings.AutoFallback;
+        GeminiFallback.IsChecked = settings.PreferGeminiFallback;
+        GeminiFallback.IsEnabled = settings.AutoFallback;
         Knowledge.IsChecked = settings.InjectKnowledge;
         History.IsChecked = settings.ClearHistory;
         Payloads.IsChecked = settings.DeletePayloads;
@@ -73,14 +75,6 @@ public partial class SettingsWindow : Window
             currentKeys[i].Text = i == capture ? "Waiting for keys…" : string.IsNullOrWhiteSpace(settings.Hotkeys[i]) ? "Disabled" : settings.Hotkeys[i];
     }
 
-    internal void RefreshClipboardCapture()
-    {
-        bool previous = ready;
-        ready = false;
-        chkAutoCaptureClipboard.IsChecked = settings.CaptureClipboard;
-        ready = previous;
-    }
-
     private void CaptureKey(object sender, KeyEventArgs e)
     {
         if (capture < 0) return;
@@ -118,6 +112,8 @@ public partial class SettingsWindow : Window
         settings.BossTarget = Math.Max(0, BossTarget.SelectedIndex);
         settings.CaptureClipboard = chkAutoCaptureClipboard.IsChecked == true;
         settings.AutoFallback = AutoFallback.IsChecked == true;
+        settings.PreferGeminiFallback = GeminiFallback.IsChecked == true;
+        GeminiFallback.IsEnabled = settings.AutoFallback;
         settings.InjectKnowledge = Knowledge.IsChecked == true;
         settings.ClearHistory = History.IsChecked == true;
         settings.DeletePayloads = Payloads.IsChecked == true;

@@ -369,6 +369,8 @@ public static class MessageRenderer
 
     private static UIElement BuildImage(string fileName)
     {
+        if (!Regex.IsMatch(fileName, @"\A(?:image|reply)_[A-Za-z0-9_-]{1,100}\.(?:png|webp|jpg)\z"))
+            return new TextBlock { Text = "[Invalid image reference]", Foreground = Brush("#A1A1AA") };
         string path = Relay.ImagePath(fileName);
         if (!File.Exists(path))
             return new TextBlock { Text = $"[image {fileName} is no longer in Data\\in]", Foreground = Brush("#A1A1AA"), FontStyle = FontStyles.Italic };

@@ -136,13 +136,44 @@ public partial class MainWindow
         if (message != 0x031D || !listening) return IntPtr.Zero;
         // Keep copied text local until the user submits the visible draft.
         try {
-            if (Clipboard.ContainsData("ExcludeClipboardContentFromMonitorProcessing") || !Clipboard.ContainsText()) return IntPtr.Zero;
-            string text = Clipboard.GetText();
-            if (string.IsNullOrWhiteSpace(text) || text.Length > 50000 || clips.Count >= 20) return IntPtr.Zero;
+            string? text = ReadClipboardPrompt();
+            if (text == null || clips.Count >= 20) return IntPtr.Zero;
             clips.Enqueue(text);
             LoadNextClip();
         } catch (COMException) { HintText.Text = "Clipboard busy. Copy the text again."; }
         return IntPtr.Zero;
+    }
+
+    private static string? ReadClipboardPrompt()
+    {
+        if (Clipboard.ContainsData("ExcludeClipboardContentFromMonitorProcessing") || !Clipboard.ContainsText())
+            return null;
+        string text = Clipboard.GetText();
+        return string.IsNullOrWhiteSpace(text) || text.Length > 50000 ? null : text;
+    }
+
+    private async Task SendClipboardPromptAsync()
+    {
+        if (_busy || panicRunning)
+        {
+            HintText.Text = "Wait for the current request to finish, then press the clipboard shortcut again.";
+            return;
+        }
+
+        string? text;
+        try { text = ReadClipboardPrompt(); }
+        catch (COMException)
+        {
+            HintText.Text = "Clipboard busy. Try the shortcut again.";
+            return;
+        }
+        if (text == null)
+        {
+            HintText.Text = "Copy shareable plain text (up to 50,000 characters), then try the shortcut again.";
+            return;
+        }
+
+        await SendAsync(clipboardPrompt: text);
     }
 
     private void LoadNextClip()

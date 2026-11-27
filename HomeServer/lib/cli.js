@@ -3,6 +3,7 @@ const { spawn, execFile, execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
+const { attachReplyImages } = require("./reply-images");
 
 // ---- finding the executables ------------------------------------------------------------------
 
@@ -180,6 +181,7 @@ async function runCodex(exe, prompt, images, ctx) {
 
 function parseCodex(r) {
   const texts = [];
+  let threadId;
   let usage = null;
   let notice = null; // "error" events: often only a reconnect that succeeds afterwards
   let failed = null;
@@ -189,6 +191,7 @@ function parseCodex(r) {
     let ev;
     try { ev = JSON.parse(line); } catch { continue; }
     if (!ev) continue;
+    if (ev.type === "thread.started") threadId = ev.thread_id;
     if (ev.type === "item.completed" && ev.item && ev.item.type === "agent_message" && ev.item.text) texts.push(ev.item.text);
     if (ev.type === "turn.completed") {
       completed = true;
@@ -197,8 +200,9 @@ function parseCodex(r) {
     if (ev.type === "error" && ev.message) notice = ev.message;
     if (ev.type === "turn.failed") failed = (ev.error && ev.error.message) || notice || "Codex reported a failed turn.";
   }
-  if (r.code === 0 && texts.length > 0 && !failed && (completed || !notice)) {
-    return { ok: true, text: texts.join("\n\n"), usage, status: "OK", error: null };
+  if (r.code === 0 && !failed && (completed || !notice)) {
+    const reply = attachReplyImages(texts.join("\n\n"), threadId);
+    if (reply.text || reply.images.length) return { ok: true, ...reply, usage, status: "OK", error: null };
   }
   const why = failed || notice || r.stderr.split(/\r?\n/).filter((l) => l.trim() && !l.includes("Reading additional input")).slice(-3).join("\n")
     || `codex exited with code ${r.code}`;

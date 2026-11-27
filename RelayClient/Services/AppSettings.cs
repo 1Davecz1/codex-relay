@@ -13,6 +13,7 @@ public sealed class AppSettings
     public string[] Hotkeys { get; set; } = ["Ctrl+Shift+H", "Alt+S", "Ctrl+Shift+Del", ""];
     public bool CaptureClipboard { get; set; }
     public bool AutoFallback { get; set; } = true;
+    public bool PreferGeminiFallback { get; set; }
     public bool InjectKnowledge { get; set; } = true;
     public bool ClearHistory { get; set; } = true;
     public bool DeletePayloads { get; set; } = true;

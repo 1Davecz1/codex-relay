@@ -118,7 +118,7 @@ public static class Relay
                 catch (CryptographicException) { return (null, "The answer could not be decrypted and was rejected:"); }
             }
             var response = JsonSerializer.Deserialize<RelayResponse>(text);
-            if (response != null && !string.IsNullOrEmpty(response.Id) && response.Id != id)
+            if (response != null && response.Id != id)
                 return (null, "The answer belongs to another request and was rejected:");
             return (response, null);
         }
@@ -190,10 +190,47 @@ public static class Relay
         response.Model ??= request.Provider;
         response.Status ??= "error";
         response.Text ??= "";
-        if (response.Status == "done" && response.Text.Trim().Length == 0)
+        if (response.Status == "done" && response.Images is { Count: > 0 })
+            StoreReplyImages(response, request.Id);
+        if (response.Status == "done" && response.Text.Trim().Length == 0 && response.SavedImages.Count == 0)
             return Failed(request, "The AI returned an empty answer.");
         if (response.Status != "done") response.Error ??= "HomeServer reported an error without details.";
         return response;
+    }
+
+    private static void StoreReplyImages(RelayResponse response, string id)
+    {
+        int bytesSaved = 0;
+        int skipped = Math.Max(0, response.Images!.Count - 4);
+        foreach (var image in response.Images.Take(4))
+        {
+            try
+            {
+                if (image?.Type is not ("png" or "jpg" or "webp") ||
+                    string.IsNullOrEmpty(image.Data) || image.Data.Length > 6990510)
+                { skipped++; continue; }
+                byte[] data = Convert.FromBase64String(image.Data);
+                bool correctType = image.Type switch
+                {
+                    "png" => data.AsSpan().StartsWith(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }),
+                    "jpg" => data.AsSpan().StartsWith(new byte[] { 255, 216, 255 }),
+                    _ => data.Length >= 12 && data.AsSpan(0, 4).SequenceEqual("RIFF"u8) &&
+                        data.AsSpan(8, 4).SequenceEqual("WEBP"u8)
+                };
+                if (!correctType || data.Length > 5 * 1024 * 1024 || bytesSaved + data.Length > 12 * 1024 * 1024)
+                { skipped++; continue; }
+
+                Directory.CreateDirectory(LocalImageDir);
+                string name = $"reply_{id}_{response.SavedImages.Count + 1}.{image.Type}";
+                File.WriteAllBytes(Path.Combine(LocalImageDir, name), data);
+                response.SavedImages.Add(name);
+                bytesSaved += data.Length;
+            }
+            catch (Exception ex) when (ex is FormatException or IOException or UnauthorizedAccessException)
+            { skipped++; }
+        }
+        if (skipped > 0)
+            response.Text = (response.Text + "\n\nSome generated images could not be saved on this PC.").Trim();
     }
 
     // Saves a pasted or dropped image as image_<ID>.png and returns its file name. Without encryption it

@@ -181,6 +181,10 @@
                                           AutomationProperties.Name="Provider">
                                     <ComboBoxItem Tag="claude" Content="Claude Code"/>
                                     <ComboBoxItem Tag="codex" Content="Codex"/>
+                                    <ComboBoxItem x:Name="GeminiProvider" Tag="gemini" Content="Gemini" IsEnabled="False"
+                                                  ToolTip="Requires a Gemini API key on HomeServer" ToolTipService.ShowOnDisabled="True"/>
+                                    <ComboBoxItem x:Name="GroqProvider" Tag="groq" Content="Groq" IsEnabled="False"
+                                                  ToolTip="Text only. Requires a Groq API key on HomeServer" ToolTipService.ShowOnDisabled="True"/>
                                 </ComboBox>
                                 <ComboBox x:Name="CmbModel" MinWidth="130" Margin="0,0,6,4" SelectionChanged="CmbModel_Changed" AutomationProperties.Name="Model"/>
                                 <ComboBox x:Name="CmbEffort" MinWidth="90" Margin="0,0,6,4" SelectedIndex="1" SelectionChanged="CmbEffort_Changed"
